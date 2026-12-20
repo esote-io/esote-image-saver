@@ -6,10 +6,12 @@ import { createServer } from 'node:http';
 export function startServer(routes) {
   /** @type {string[]} */
   const hits = [];
+  let port = 0;
   const server = createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://x');
     hits.push(url.pathname + url.search);
     if (url.pathname === '/redirect') { res.writeHead(302, { location: '/half.png' }); res.end(); return; }
+    if (url.pathname === '/xredirect') { res.writeHead(302, { location: `http://localhost:${port}/cors-half.png` }); res.end(); return; }
     if (url.pathname === '/too-large') {
       res.writeHead(200, { 'content-type': 'image/png', 'content-length': String(200 * 1024 * 1024) });
       res.write(Buffer.alloc(1024));
@@ -30,7 +32,7 @@ export function startServer(routes) {
   return new Promise((resolve) => {
     server.listen(0, '127.0.0.1', () => {
       const addr = server.address();
-      const port = typeof addr === 'object' && addr ? addr.port : 0;
+      port = typeof addr === 'object' && addr ? addr.port : 0;
       resolve({ server, port, hits, close: () => new Promise((r) => server.close(() => r(undefined))) });
     });
   });

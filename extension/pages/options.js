@@ -82,7 +82,15 @@ async function renderAccess() {
     li.append(name, btn);
     list.append(li);
   }
-  $('no-sites').hidden = sites.length > 0;
+  if (all.checked) {
+    const li = document.createElement('li');
+    const name = document.createElement('span');
+    name.className = 'host';
+    name.textContent = t('allSitesListItem');
+    li.append(name);
+    list.prepend(li);
+  }
+  $('no-sites').hidden = sites.length > 0 || all.checked;
 }
 
 function initAccess() {

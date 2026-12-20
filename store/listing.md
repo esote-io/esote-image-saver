@@ -5,7 +5,7 @@ Everything to paste into the Developer Dashboard. Upload `dist/esote-image-saver
 ## Store listing tab
 
 **Name (from manifest):** ESOTE Image Saver: save as PNG, JPG or WebP
-**Summary (from manifest):** Right-click any image to save it as PNG, JPG or WebP. Converts in your browser. Open source, no tracking, no access to your pages.
+**Summary (from manifest):** Right-click any image to save it as PNG, JPG or WebP. Converts in your browser. Open source, no tracking, never reads your pages.
 **Category:** Tools
 **Language:** English (French, German and Spanish come from the package)
 
@@ -27,15 +27,15 @@ What it does
 Private by design
 • Converts on your computer. Nothing is uploaded.
 • No analytics, no accounts, no ads, no servers.
-• No access to the pages you visit. Chrome asks once per site before the extension may read an image from it, and you can remove that access at any time from the settings page.
+• Never reads the pages you visit. The first time you save from a new site, Chrome asks to let the extension "Read and change your data" on that site; that is Chrome's standard wording, and Image Saver uses it only to download the image you chose. You can remove access at any time from the settings page.
 
 Open and verifiable
-In March 2026 a popular image converter with over a million users was removed from this store after its new owner added code that hijacked shopping links. Image Saver's code is public (MIT licence), each release can be rebuilt byte for byte from the source, and we will not sell or transfer the extension.
+The code is public (MIT licence), each release zip we upload can be rebuilt byte for byte from the source, and we will not sell or transfer the extension.
 
 Source code: https://github.com/atmosfree/esote-image-saver
 Made by ESOTE: https://esote.io
 
-**Screenshots (1280×800):** store/screenshot-1-menu.png, store/screenshot-2-settings.png, store/screenshot-3-access.png
+**Screenshots (1280×800):** store/screenshot-1-menu.png, store/screenshot-2-settings.png, store/screenshot-3-help.png
 **Small promo tile (440×280):** store/promo-440x280.png
 **Icon:** extension/icons/icon-128.png
 **Official URL / Homepage:** https://imagesaver.esote.io
@@ -47,14 +47,14 @@ Made by ESOTE: https://esote.io
 
 **Permission justifications:**
 - `contextMenus`: Adds the "Save image as PNG, JPG or WebP" item to the right-click menu on images. This is the only way the user starts the extension's single purpose.
-- `downloads`: Saves the converted image to the user's downloads folder, and saves the original file when the user asks for that after a conversion fails.
+- `downloads`: Saves the converted image to the user's downloads folder, and saves the original image file when the user asks for that after a conversion fails.
 - `offscreen`: Service workers cannot decode SVG or create blob URLs for the downloads API, so the conversion runs in an offscreen document (reason BLOBS). It is closed when the download finishes.
 - `storage`: Stores three settings: JPG quality, WebP quality and whether to ask where to save.
 - Host permissions (optional, `http://*/*` and `https://*/*`): Requested one origin at a time, at the moment the user chooses to save an image from that origin, so the extension can fetch that image's bytes for conversion. No content scripts are injected and no page content is read. "Allow on all websites" is an optional setting, off by default.
 
 **Remote code:** No, I am not using remote code. All code is in the package; the CSP allows scripts from the package only.
 
-**Data usage:** Select "I do not collect any user data". Leave every data category unticked. Tick all three certifications (no selling, no unrelated use, no creditworthiness use).
+**Data usage:** Tick **Website content** only, with this explanation: "Reads the bytes of the image the user right-clicks, only to convert it on the device. Nothing is sent to the developer or anyone else." Leave every other category unticked (do not use "I do not collect any user data", because Google's FAQ counts on-device handling of website content as handling). Tick all three certifications (no selling, no unrelated use, no creditworthiness use).
 
 **Privacy policy URL:** https://imagesaver.esote.io/privacy.html
 

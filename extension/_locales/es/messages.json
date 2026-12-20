@@ -36,7 +36,7 @@
     "message": "Haz clic derecho en una imagen, elige Guardar imagen como PNG, JPG o WebP y luego el formato que quieras."
   },
   "welcomeAccess": {
-    "message": "La primera vez que guardes una imagen de un sitio nuevo, Chrome te preguntará si Image Saver puede leer imágenes de ese sitio. Elige Permitir para guardarla. Es el único acceso que pide, y puedes quitarlo abajo cuando quieras."
+    "message": "La primera vez que guardes desde un sitio nuevo, Chrome te pedirá que permitas a Image Saver leer y cambiar tus datos en ese sitio. Es la frase habitual de Chrome: Image Saver solo descarga la imagen elegida. El sitio indicado puede ser el servidor de la imagen (por ejemplo cdn.example.com), no la página que ves. Elige Permitir para guardar. Puedes quitar el acceso abajo cuando quieras."
   },
   "howTitle": {
     "message": "Cómo funciona"
@@ -60,7 +60,7 @@
     "message": "Calidad WebP"
   },
   "qualityHelp": {
-    "message": "Más alto significa imágenes más nítidas y archivos más grandes. PNG siempre es sin pérdida."
+    "message": "Más alto significa imágenes más nítidas y archivos más grandes. El formato PNG nunca pierde calidad."
   },
   "qualityValue": {
     "message": "$VALUE$ %",
@@ -90,7 +90,10 @@
     "message": "Permitir en todos los sitios"
   },
   "allSitesHelp": {
-    "message": "Evita la pregunta en cada sitio nuevo. Chrome lo describe como leer y cambiar datos en todos los sitios web, porque así llama a este acceso. Image Saver solo lo usa para descargar la imagen en la que haces clic derecho."
+    "message": "Evita la pregunta en cada sitio nuevo. Chrome lo describe como leer y cambiar todos tus datos en todos los sitios web. Image Saver obtiene esa capacidad en todas partes, aunque solo la usa para descargar las imágenes en las que haces clic derecho. Déjalo desactivado si prefieres permitir los sitios uno a uno."
+  },
+  "allSitesListItem": {
+    "message": "Todos los sitios web"
   },
   "allowedSitesTitle": {
     "message": "Sitios permitidos"
@@ -144,7 +147,7 @@
     "message": "Cerrar"
   },
   "statusPermissionTitle": {
-    "message": "Permite el acceso para guardar esta imagen"
+    "message": "Permitir el acceso para guardar esta imagen"
   },
   "statusPermissionBody": {
     "message": "Para convertir esta imagen, Image Saver necesita leer imágenes del sitio de donde procede. Solo lee la imagen elegida."
@@ -169,6 +172,21 @@
   },
   "statusDeniedBody": {
     "message": "No se permitió el acceso, así que la imagen no se guardó."
+  },
+  "statusPermissionDeniedBody": {
+    "message": "Chrome no dio acceso, así que la imagen no se convirtió. Puedes permitir el acceso y volver a intentarlo, o guardar el archivo original sin cambios."
+  },
+  "statusPrivateNetworkTitle": {
+    "message": "Esta imagen no se puede guardar desde aquí"
+  },
+  "statusPrivateNetworkBody": {
+    "message": "La imagen está en tu ordenador o en tu red local, pero la página que la muestra no. Para proteger los dispositivos de tu red, Image Saver solo guarda esas imágenes desde páginas de la misma red."
+  },
+  "statusLocalFileBody": {
+    "message": "Image Saver solo convierte imágenes de sitios web, no archivos de tu ordenador."
+  },
+  "technicalDetails": {
+    "message": "Detalles técnicos"
   },
   "statusUnsupportedTitle": {
     "message": "Esta imagen no se puede guardar"
@@ -201,7 +219,7 @@
     "message": "Esta imagen es demasiado grande"
   },
   "statusTooLargeBody": {
-    "message": "Image Saver convierte imágenes de hasta 100 MB y 134 millones de píxeles, para que tu navegador no se quede sin memoria."
+    "message": "Image Saver convierte imágenes de hasta 100 MB y 50 millones de píxeles, para que tu navegador no se quede sin memoria."
   },
   "statusDecodeFailedTitle": {
     "message": "No se pudo leer esta imagen"

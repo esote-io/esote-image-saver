@@ -1,7 +1,7 @@
 // Decoding and encoding, which need a browser (canvas, createImageBitmap, <img> for SVG).
 // Runs in the offscreen document. Tested in real Chrome by test/e2e, not by the Node unit tests.
 
-import { checkDimensions, fetchImage, svgSize } from './convert.js';
+import { checkDimensions, fetchImage, svgIntrinsicSize } from './convert.js';
 import { ConvertError } from './errors.js';
 import { FORMATS } from './formats.js';
 
@@ -23,11 +23,18 @@ export async function decodeImage(bytes, type) {
       await img.decode();
     } catch (e) {
       URL.revokeObjectURL(url);
-      throw new ConvertError('decode_failed', 'svg');
+      throw new ConvertError('decode_failed', 'svg', 'svg');
     }
-    const { width, height } = svgSize(img.naturalWidth, img.naturalHeight);
+    // Chrome reports 300x150 for an SVG with no width/height; size it from its viewBox instead.
+    const doc = new DOMParser().parseFromString(new TextDecoder().decode(bytes), 'image/svg+xml');
+    const root = doc.documentElement;
+    const { width, height } = svgIntrinsicSize(
+      root?.localName === 'svg' ? { width: root.getAttribute('width'), height: root.getAttribute('height'), viewBox: root.getAttribute('viewBox') } : {},
+      img.naturalWidth,
+      img.naturalHeight,
+    );
     try {
-      checkDimensions(width, height);
+      checkDimensions(width, height, 'svg');
     } catch (e) {
       URL.revokeObjectURL(url);
       throw e;
@@ -39,10 +46,10 @@ export async function decodeImage(bytes, type) {
   try {
     bitmap = await createImageBitmap(new Blob([/** @type {BlobPart} */ (bytes)]), { imageOrientation: 'from-image' });
   } catch (e) {
-    throw new ConvertError('decode_failed', type);
+    throw new ConvertError('decode_failed', type, type);
   }
   try {
-    checkDimensions(bitmap.width, bitmap.height);
+    checkDimensions(bitmap.width, bitmap.height, type);
   } catch (e) {
     bitmap.close();
     throw e;
@@ -89,13 +96,20 @@ export async function encodeImage(image, format, quality) {
  * @param {string} src
  * @param {import('./formats.js').FormatId} format
  * @param {number | undefined} quality
+ * @param {RequestCredentials} [credentials]
  * @returns {Promise<{blob: Blob, width: number, height: number, sourceType: SniffedType}>}
  */
-export async function convertImage(src, format, quality) {
-  const { bytes, type } = await fetchImage(src);
+export async function convertImage(src, format, quality, credentials = 'omit') {
+  const { bytes, type } = await fetchImage(src, { credentials });
   const image = await decodeImage(bytes, type);
   try {
-    const blob = await encodeImage(image, format, quality);
+    let blob;
+    try {
+      blob = await encodeImage(image, format, quality);
+    } catch (e) {
+      if (e instanceof ConvertError && !e.sourceType) e.sourceType = type;
+      throw e;
+    }
     return { blob, width: image.width, height: image.height, sourceType: type };
   } finally {
     image.release();

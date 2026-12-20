@@ -44,8 +44,8 @@ function inSW(/** @type {Function} */ fn, ...args) {
 }
 
 /** Simulates choosing a menu item on an image, then waits for the download to finish. */
-async function save(/** @type {string} */ srcUrl, /** @type {string} */ format) {
-  const result = await inSW((src, f) => globalThis.__esote.onMenuClick({ menuItemId: `esote-save-as-${f}`, srcUrl: src }), srcUrl, format);
+async function save(/** @type {string} */ srcUrl, /** @type {string} */ format, pageUrl = `${A}/gallery.html`) {
+  const result = await inSW((src, f, page) => globalThis.__esote.onMenuClick({ menuItemId: `esote-save-as-${f}`, srcUrl: src, pageUrl: page }), srcUrl, format, pageUrl);
   if (!result.ok) return { result };
   const item = await waitFor(async () => {
     const [d] = await inSW((id) => chrome.downloads.search({ id }), result.downloadId);
@@ -126,6 +126,11 @@ before(async () => {
     ['/page.html', { type: 'text/html', body: '<!doctype html><title>x</title><p>hello' }],
     ['/caf%C3%A9%20%E2%80%AEgpj.exe.webp', { type: 'image/png', body: fx.pngHalfTransparent() }],
     ['/CON.png', { type: 'image/png', body: fx.pngHalfTransparent() }],
+    ['/cors-half.png', { type: 'image/png', body: fx.pngHalfTransparent(), headers: { 'access-control-allow-origin': '*' } }],
+    [`/${encodeURIComponent('写'.repeat(100))}.png`, { type: 'image/png', body: fx.pngHalfTransparent() }],
+    ['/icon24.svg', { type: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#c2410c"/></svg>' }],
+    ['/bomb.png', { type: 'image/png', body: fx.pngHeaderOnly(30000, 30000) }],
+    ['/scam', { type: 'Call 1-800-555-0100 to unlock your files', body: 'nope' }],
   ]);
   srv = await startServer(routes);
   A = `http://127.0.0.1:${srv.port}`;
@@ -199,6 +204,10 @@ describe('install', () => {
     const pages = await waitFor(async () => (await browser.pages()).filter((p) => p.url().includes('/pages/options.html?welcome=1')), 10000, 'welcome page');
     assert.equal(pages.length, 1);
   });
+  it('keeps incognito separate from the normal profile', async () => {
+    const m = JSON.parse(await readFile(join(ROOT, 'extension/manifest.json'), 'utf8'));
+    assert.equal(m.incognito, 'split');
+  });
   it('asks only for the permissions we declare, with no host access at install', async () => {
     const m = JSON.parse(await readFile(join(ROOT, 'extension/manifest.json'), 'utf8'));
     assert.deepEqual(m.permissions.sort(), ['contextMenus', 'downloads', 'offscreen', 'storage']);
@@ -263,11 +272,25 @@ describe('converting', () => {
     }
   });
 
-  it('gives SVGs without a size a usable size', async () => {
-    const { result, bytes } = await save(`${A}/unsized.svg`, 'png');
-    assert.ok(result.ok);
-    const info = await inspect(/** @type {Buffer} */ (bytes), 'image/png');
-    assert.ok(info.width > 0 && info.height > 0, `${info.width}x${info.height}`);
+  it('sizes SVGs without width/height from their viewBox, at 1024 px', async () => {
+    const wide = await inspect(/** @type {Buffer} */ ((await save(`${A}/unsized.svg`, 'png')).bytes), 'image/png');
+    assert.deepEqual([wide.width, wide.height], [1024, 512]);
+    assert.equal(wide.right[3], 255, 'no empty band');
+    const icon = await inspect(/** @type {Buffer} */ ((await save(`${A}/icon24.svg`, 'png')).bytes), 'image/png');
+    assert.deepEqual([icon.width, icon.height], [1024, 1024]);
+  });
+
+  it('refuses an image whose header declares a huge size, without decoding it', async () => {
+    const t0 = Date.now();
+    const { result } = await save(`${A}/bomb.png`, 'png');
+    assert.equal(result.code, 'too_large');
+    assert.ok(Date.now() - t0 < 1500, `${Date.now() - t0} ms`);
+  });
+
+  it('follows a redirect to another site that allows anonymous access', async () => {
+    const { result, bytes } = await save(`${A}/xredirect`, 'png');
+    assert.ok(result.ok, JSON.stringify(result));
+    assert.equal((await inspect(/** @type {Buffer} */ (bytes), 'image/png')).width, 40);
   });
 
   it('never runs script or loads resources inside an SVG', async () => {
@@ -329,6 +352,12 @@ describe('file names', () => {
     assert.match(name, /\.png$/);
     assert.ok(name.normalize('NFC').startsWith('café gpj.exe'), name);
   });
+  it('saves very long non-English names, also when the name is already taken', async () => {
+    const a = await save(`${A}/${encodeURIComponent('写'.repeat(100))}.png`, 'webp');
+    const b = await save(`${A}/${encodeURIComponent('写'.repeat(100))}.png`, 'webp');
+    assert.ok(Buffer.byteLength(basename(b.item.filename)) < 255);
+    assert.notEqual(a.item.filename, b.item.filename);
+  });
   it('avoids Windows device names', async () => {
     const { item } = await save(`${A}/CON.png`, 'jpg');
     assert.match(basename(item.filename), /^_CON( \(\d+\))?\.jpg$/);
@@ -351,9 +380,27 @@ describe('when something goes wrong', () => {
     assert.match(text ?? '', /could not be downloaded/);
     assert.match(text ?? '', /HTTP 404/);
   });
-  it('a web page instead of an image shows "not an image"', async () => {
+  it('a web page instead of an image shows "not an image", with no "save original"', async () => {
     assert.equal((await save(`${A}/page.html`, 'png')).result.code, 'not_image');
-    await waitStatus('not_image');
+    const page = await waitStatus('not_image');
+    assert.deepEqual(await page.$$eval('button', (bs) => bs.map((b) => b.textContent)), ['Close']);
+  });
+  it('never shows text chosen by the website', async () => {
+    await save(`${A}/scam`, 'png');
+    const page = await waitStatus('not_image');
+    assert.doesNotMatch((await page.$eval('main', (m) => m.textContent)) ?? '', /1-800/);
+  });
+  it('uses one status window, however many saves fail', async () => {
+    await Promise.all([save(`${A}/nope1.png`, 'png'), save(`${A}/nope2.png`, 'png'), save(`${A}/nope3.png`, 'png')]);
+    await sleep(500);
+    assert.equal((await statusPages()).length, 1);
+  });
+  it('refuses images on the local network when a public page shows them', async () => {
+    const before = srv.hits.length;
+    const { result } = await save(`${A}/half.png`, 'png', 'https://example.com/page');
+    assert.equal(result.code, 'private_network');
+    await waitStatus('private_network');
+    assert.equal(srv.hits.length, before, 'no request was made');
   });
   it('a broken image shows "could not be read", and the original can still be saved', async () => {
     assert.equal((await save(`${A}/corrupt.png`, 'jpg')).result.code, 'decode_failed');
@@ -368,6 +415,7 @@ describe('when something goes wrong', () => {
       return d && d.id !== before[0]?.id && d.state === 'complete' ? d : null;
     }, 10000, 'original download');
     assert.deepEqual(await readFile(item.filename), fx.corruptPng());
+    assert.match(basename(item.filename), /^corrupt( \(\d+\))?\.png$/);
   });
   it('an oversized image is refused before it is downloaded', async () => {
     const t0 = Date.now();
@@ -407,10 +455,18 @@ describe('site access', () => {
     // Status pages are extension pages (no tab) so they may reach it; web pages have no chrome.runtime at all.
     assert.ok(r === undefined || typeof r === 'object' || typeof r === 'string');
   });
-  it('sends the image site its own cookies (images behind a login)', async () => {
+  it('sends the site its cookies only when the page is on the same site (images behind a login)', async () => {
     await browser.setCookie({ name: 'session', value: 'yes', domain: '127.0.0.1', path: '/' });
-    const { result } = await save(`${A}/needs-cookie.png`, 'png');
-    assert.ok(result.ok, JSON.stringify(result));
+    const same = await save(`${A}/needs-cookie.png`, 'png', `${A}/members.html`);
+    assert.ok(same.result.ok, JSON.stringify(same.result));
+    const cross = await save(`${A}/needs-cookie.png`, 'png', `${B}/other.html`);
+    assert.equal(cross.result.code, 'fetch_failed');
+  });
+  it('cleans up after downloads a stopped worker lost track of', async () => {
+    await inSW(() => chrome.storage.session.set({ 'pending:987654': { url: 'blob:x', src: '', format: 'png' } }));
+    await save(`${A}/half.png`, 'png');
+    await waitFor(() => inSW(async () => (await chrome.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'] })).length === 0), 10000, 'offscreen closed');
+    assert.deepEqual(Object.keys(await inSW(() => chrome.storage.session.get(null))).filter((k) => k.startsWith('pending:')), []);
   });
 });
 
@@ -493,7 +549,7 @@ describe('status window', () => {
       await page.waitForSelector('body[data-ready="1"]');
       assert.equal(await page.$('main img'), null);
       assert.equal(await page.$('main b'), null);
-      assert.match(await page.$eval('#detail', (d) => d.textContent ?? ''), /<b>bold<\/b>/);
+      assert.equal(await page.$eval('#detail-box', (d) => /** @type {HTMLElement} */ (d).hidden), true, 'unknown detail text is not shown at all');
     } finally {
       await page.close();
     }

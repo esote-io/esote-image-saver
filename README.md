@@ -3,9 +3,9 @@
 Right-click any image in Chrome and save it as **PNG, JPG or WebP**.
 
 - **Converts on your computer.** Nothing is uploaded. No analytics, no accounts, no servers.
-- **Asks for as little as possible.** No access to the pages you visit. Chrome asks once per site before Image Saver may read images from it, and you can take that back at any time.
+- **Asks for as little as possible.** Never reads the pages you visit. No access to any site until you allow it, one site at a time, and you can take that back at any time.
 - **Cleans the saved file.** Hidden details such as camera data and GPS location are removed; phone photos are turned the right way up.
-- **Open source and reproducible.** The zip in the Chrome Web Store can be rebuilt from this repository, byte for byte.
+- **Open source and reproducible.** The zip we upload to the Chrome Web Store can be rebuilt from this repository, byte for byte.
 
 Reads PNG, JPEG, WebP, GIF (first frame), BMP, ICO, AVIF and SVG. English, French, German and Spanish.
 
@@ -13,7 +13,7 @@ Reads PNG, JPEG, WebP, GIF (first frame), BMP, ICO, AVIF and SVG. English, Frenc
 
 ## Why another one?
 
-In March 2026 Google removed "Save Image As Type", a converter with over a million users, after its new owner added code that hijacked shopping links. Image Saver does the same job with the smallest set of permissions Chrome allows, in code anyone can read, from a maker that will not sell it.
+In March 2026 Google removed "Save Image As Type", a converter with over a million users, after it was found injecting affiliate codes into shopping links ([report](https://www.ghacks.net/2026/03/19/chrome-extension-save-image-as-type-was-hijacked-putting-over-1-million-users-at-risk/)). Image Saver does the same job with no access to any site until you allow it, in code anyone can read, from a maker that will not sell it.
 
 ## Permissions
 

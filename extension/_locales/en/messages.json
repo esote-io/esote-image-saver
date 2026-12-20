@@ -6,7 +6,7 @@
     "message": "Image Saver"
   },
   "extDescription": {
-    "message": "Right-click any image to save it as PNG, JPG or WebP. Converts in your browser. Open source, no tracking, no access to your pages."
+    "message": "Right-click any image to save it as PNG, JPG or WebP. Converts in your browser. Open source, no tracking, never reads your pages."
   },
   "actionTitle": {
     "message": "Image Saver settings"
@@ -36,7 +36,7 @@
     "message": "Right-click any image and choose Save image as PNG, JPG or WebP, then the format you want."
   },
   "welcomeAccess": {
-    "message": "The first time you save an image from a new website, Chrome asks whether Image Saver may read images from that site. Choose Allow to save it. That is the only access it asks for, and you can remove it below at any time."
+    "message": "The first time you save from a new site, Chrome asks to let Image Saver \"Read and change your data\" on that site. That is Chrome's standard wording; Image Saver only downloads the image you chose. The site named may be the image's own server (for example cdn.example.com) rather than the page you are on. Choose Allow to save. You can remove access below at any time."
   },
   "howTitle": {
     "message": "How it works"
@@ -90,7 +90,10 @@
     "message": "Allow on all websites"
   },
   "allSitesHelp": {
-    "message": "Skips the question for each new site. Chrome will describe this as reading and changing data on all websites, because that is how it names this access. Image Saver only uses it to download the image you right-click."
+    "message": "Skips the question for each new site. Chrome calls this \"Read and change all your data on all websites\". It gives Image Saver that ability everywhere, though it only uses it to download images you right-click. Leave it off if you prefer to approve sites one by one."
+  },
+  "allSitesListItem": {
+    "message": "All websites"
   },
   "allowedSitesTitle": {
     "message": "Sites you have allowed"
@@ -170,6 +173,21 @@
   "statusDeniedBody": {
     "message": "Access was not allowed, so the image was not saved."
   },
+  "statusPermissionDeniedBody": {
+    "message": "Chrome did not give access, so the image was not converted. You can allow access and try again, or save the original file unchanged."
+  },
+  "statusPrivateNetworkTitle": {
+    "message": "This image can't be saved from here"
+  },
+  "statusPrivateNetworkBody": {
+    "message": "The image is on your own computer or local network, but the page showing it is not. To protect devices on your network, Image Saver only saves such images from pages on the same network."
+  },
+  "statusLocalFileBody": {
+    "message": "Image Saver can only convert images from websites, not files on your computer."
+  },
+  "technicalDetails": {
+    "message": "Technical details"
+  },
   "statusUnsupportedTitle": {
     "message": "This image can't be saved"
   },
@@ -201,7 +219,7 @@
     "message": "This image is too large"
   },
   "statusTooLargeBody": {
-    "message": "Image Saver converts images up to 100 MB and 134 million pixels, so your browser doesn't run out of memory."
+    "message": "Image Saver converts images up to 100 MB and 50 million pixels, so your browser doesn't run out of memory."
   },
   "statusDecodeFailedTitle": {
     "message": "This image could not be read"

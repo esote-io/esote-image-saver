@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_BASE_LENGTH, asciiFilename, baseNameFromUrl, buildFilename, sanitizeBaseName } from '../../extension/src/lib/filename.js';
+import { MAX_BASE_BYTES, MAX_BASE_LENGTH, asciiFilename, baseNameFromUrl, buildFilename, originalFilename, sanitizeBaseName } from '../../extension/src/lib/filename.js';
 
 describe('baseNameFromUrl', () => {
   it('takes the last path segment without query or hash', () => {
@@ -43,12 +43,21 @@ describe('sanitizeBaseName', () => {
     expect(sanitizeBaseName('com1')).toBe('_com1');
     expect(sanitizeBaseName('lpt9.tar')).toBe('_lpt9.tar');
     expect(sanitizeBaseName('console')).toBe('console');
+    expect(sanitizeBaseName('CONIN$')).toBe('_CONIN$');
+    expect(sanitizeBaseName('conout$.x')).toBe('_conout$.x');
+    expect(sanitizeBaseName('CLOCK$')).toBe('_CLOCK$');
+    expect(sanitizeBaseName('CON .tar')).toBe('_CON .tar');
   });
-  it('limits length without splitting emoji', () => {
-    const long = '😀'.repeat(150);
-    const out = sanitizeBaseName(long);
-    expect(Array.from(out)).toHaveLength(MAX_BASE_LENGTH);
-    expect(out).toBe('😀'.repeat(MAX_BASE_LENGTH));
+  it('limits length in characters and in UTF-8 bytes, without splitting emoji', () => {
+    expect(Array.from(sanitizeBaseName('a'.repeat(300)))).toHaveLength(MAX_BASE_LENGTH);
+    const enc = new TextEncoder();
+    for (const ch of ['😀', '写', 'é']) {
+      const out = sanitizeBaseName(ch.repeat(200));
+      expect(enc.encode(out).length).toBeLessThanOrEqual(MAX_BASE_BYTES);
+      expect(out).toBe(ch.repeat(Array.from(out).length));
+    }
+    // Room for " (999).webp" stays under 255 bytes.
+    expect(enc.encode(sanitizeBaseName('写'.repeat(200)) + ' (999).webp').length).toBeLessThan(255);
   });
   it('falls back to "image" when nothing usable is left', () => {
     for (const s of ['', '   ', '...', '???', '.png', '\u202E']) expect(sanitizeBaseName(s)).toBe('image');
@@ -84,5 +93,24 @@ describe('asciiFilename', () => {
   });
   it('leaves plain names alone', () => {
     expect(asciiFilename('sunset.png')).toBe('sunset.png');
+  });
+});
+
+describe('originalFilename', () => {
+  it('uses the recognised type for the extension, never the server', () => {
+    expect(originalFilename('https://ex.com/a/photo.php?id=1', 'jpeg')).toBe('photo.jpg');
+    expect(originalFilename('https://ex.com/x.webp', 'png')).toBe('x.png');
+    expect(originalFilename('https://ex.com/scan', 'tiff')).toBe('scan.tif');
+  });
+  it('never offers SVG or unknown types', () => {
+    expect(originalFilename('https://ex.com/logo.svg', 'svg')).toBeNull();
+    expect(originalFilename('https://ex.com/x.png', 'unknown')).toBeNull();
+  });
+  it('falls back to an image extension in the URL when the bytes were never seen', () => {
+    expect(originalFilename('https://ex.com/a/Cat.JPEG?x=1', undefined)).toBe('Cat.jpg');
+    expect(originalFilename('https://ex.com/a/scan.tiff', undefined)).toBe('scan.tif');
+    expect(originalFilename('https://ex.com/download.exe', undefined)).toBeNull();
+    expect(originalFilename('https://ex.com/img?id=3', undefined)).toBeNull();
+    expect(originalFilename('https://ex.com/logo.svg', undefined)).toBeNull();
   });
 });

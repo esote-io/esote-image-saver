@@ -36,7 +36,7 @@
     "message": "Faites un clic droit sur une image, choisissez Enregistrer l’image en PNG, JPG ou WebP, puis le format voulu."
   },
   "welcomeAccess": {
-    "message": "La première fois que vous enregistrez une image d’un nouveau site, Chrome vous demande si Image Saver peut lire les images de ce site. Choisissez Autoriser pour l’enregistrer. C’est le seul accès demandé, et vous pouvez le retirer ci-dessous à tout moment."
+    "message": "La première fois que vous enregistrez depuis un nouveau site, Chrome vous demande d’autoriser Image Saver à lire et modifier vos données sur ce site. C’est la formulation standard de Chrome : Image Saver télécharge seulement l’image choisie. Le site indiqué peut être le serveur de l’image (par exemple cdn.example.com), et non la page affichée. Choisissez Autoriser pour enregistrer. Vous pouvez retirer cet accès ci-dessous à tout moment."
   },
   "howTitle": {
     "message": "Fonctionnement"
@@ -75,7 +75,7 @@
     "message": "Demander où enregistrer chaque image"
   },
   "askWhereHelp": {
-    "message": "Désactivé, les images vont directement dans votre dossier de téléchargements."
+    "message": "Si l’option est désactivée, les images sont enregistrées directement dans votre dossier Téléchargements."
   },
   "saved": {
     "message": "Enregistré"
@@ -90,7 +90,10 @@
     "message": "Autoriser sur tous les sites"
   },
   "allSitesHelp": {
-    "message": "Évite la question pour chaque nouveau site. Chrome décrit cet accès comme la lecture et la modification des données sur tous les sites, car c’est ainsi qu’il le nomme. Image Saver s’en sert uniquement pour télécharger l’image sur laquelle vous faites un clic droit."
+    "message": "Évite la question pour chaque nouveau site. Chrome le décrit comme la lecture et la modification de toutes vos données sur tous les sites. Image Saver obtient ce droit partout, mais ne s’en sert que pour télécharger les images sur lesquelles vous faites un clic droit. Laissez cette option désactivée si vous préférez autoriser les sites un par un."
+  },
+  "allSitesListItem": {
+    "message": "Tous les sites"
   },
   "allowedSitesTitle": {
     "message": "Sites autorisés"
@@ -170,6 +173,21 @@
   "statusDeniedBody": {
     "message": "L’accès n’a pas été autorisé, l’image n’a donc pas été enregistrée."
   },
+  "statusPermissionDeniedBody": {
+    "message": "Chrome n’a pas donné l’accès : l’image n’a pas été convertie. Vous pouvez autoriser l’accès et réessayer, ou enregistrer le fichier d’origine tel quel."
+  },
+  "statusPrivateNetworkTitle": {
+    "message": "Cette image ne peut pas être enregistrée ici"
+  },
+  "statusPrivateNetworkBody": {
+    "message": "L’image se trouve sur votre ordinateur ou votre réseau local, mais pas la page qui l’affiche. Pour protéger les appareils de votre réseau, Image Saver n’enregistre ces images que depuis des pages du même réseau."
+  },
+  "statusLocalFileBody": {
+    "message": "Image Saver ne convertit que les images de sites web, pas les fichiers de votre ordinateur."
+  },
+  "technicalDetails": {
+    "message": "Détails techniques"
+  },
   "statusUnsupportedTitle": {
     "message": "Cette image ne peut pas être enregistrée"
   },
@@ -201,7 +219,7 @@
     "message": "Cette image est trop grande"
   },
   "statusTooLargeBody": {
-    "message": "Image Saver convertit les images jusqu’à 100 Mo et 134 millions de pixels, pour que votre navigateur ne manque pas de mémoire."
+    "message": "Image Saver convertit les images jusqu’à 100 Mo et 50 millions de pixels, pour que votre navigateur ne manque pas de mémoire."
   },
   "statusDecodeFailedTitle": {
     "message": "Impossible de lire cette image"

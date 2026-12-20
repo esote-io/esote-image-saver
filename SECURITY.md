@@ -7,9 +7,14 @@ Please email **contact@esote.io** with "Security" in the subject, or use GitHub'
 ## How the extension is built to stay safe
 
 - **No remote code.** Every script ships in the package. The content security policy blocks scripts from anywhere else.
-- **No access to pages.** No content scripts, no `<all_urls>` at install. Access to read images is asked for one site at a time and can be removed at any time.
-- **No data collection.** No analytics or network calls except fetching the image you chose.
-- **Hostile files.** Images are size-checked before decoding (100 MB, 134 million pixels). SVGs are drawn as images, so their scripts and external links never run. File names are cleaned of path tricks, control characters and invisible characters that could disguise an extension.
+- **No access to pages.** No content scripts and no site access at install. Access to read images is asked for one site at a time and can be removed at any time.
+- **No data collection.** No analytics, and no network calls except fetching the image you chose.
+- **Cookies only where the page would send them.** The image request carries cookies only when the image is on the same site as the page showing it, so a page cannot make the extension send your cookies to some other site.
+- **Local network protected.** An image on your own computer or local network (localhost, 192.168.x.x and similar) is only fetched when the page showing it is on such an address too.
+- **Hostile files.** Downloads stop at 100 MB and after 30 seconds. For PNG, JPEG, GIF, WebP and BMP, the size in pixels is read from the file header and anything over 50 million pixels is refused before decoding; other formats are checked right after decoding. SVGs are drawn as images, so their scripts and external links never run.
+- **Safe file names.** Names are cleaned of path tricks, control characters, invisible characters that could disguise an extension, and Windows device names, and kept under file-system length limits. The extension of a saved file is always chosen by us from the actual content, never by the website. "Save the original file" is offered only for plain image types, never for SVG or unknown files.
+- **No website text in our windows.** Error windows show only our own messages and fixed codes such as "HTTP 404".
 - **Messages.** The extension accepts messages only from its own pages and service worker. It declares no `externally_connectable` and no web-accessible resources.
-- **Reproducible releases.** `npm run package` builds the same zip, byte for byte, from the same commit. Each release lists the zip's SHA-256, so anyone can check that the Chrome Web Store package matches this source.
-- **Ownership.** ESOTE will not sell or transfer this extension. That is how the previous popular extension of this kind was turned into adware in 2025–2026.
+- **Incognito.** Runs as a separate instance in incognito windows (`"incognito": "split"`).
+- **Reproducible releases.** `npm run package` builds the zip we upload from the tagged commit; with the same Info-ZIP version it produces the same bytes on any Linux or macOS machine. Each release lists the zip's SHA-256. (The Chrome Web Store re-signs the package it serves.)
+- **Ownership.** ESOTE will not sell or transfer this extension.

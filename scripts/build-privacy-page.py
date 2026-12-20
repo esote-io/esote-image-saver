@@ -32,7 +32,7 @@ while i < len(lines):
     i += 1
 
 page = open(os.path.join(root, 'docs', 'index.html'), encoding='utf-8').read()
-head = re.sub(r'<title>.*?</title>', '<title>Privacy policy · ESOTE Image Saver</title>', page.split('<div class="hero">')[0])
+head = re.sub(r'<title>.*?</title>', '<title>Privacy policy · ESOTE Image Saver</title>', page.split('<main>')[0])
 foot = '<footer>' + page.split('<footer>')[1]
 with open(os.path.join(root, 'docs', 'privacy.html'), 'w', encoding='utf-8') as f:
     f.write(head + '<main class="wrap policy">\n' + '\n'.join(out) + '\n</main>\n' + foot)

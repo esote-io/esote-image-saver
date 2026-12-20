@@ -10,3 +10,5 @@ p { margin: 0 0 10px; }
 .live.ok { color: var(--ok); }
 .live.bad { color: var(--bad); }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+details { margin: 0 0 10px; }
+summary { cursor: pointer; padding: 6px 0; }

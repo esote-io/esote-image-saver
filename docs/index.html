@@ -11,25 +11,26 @@
 </head>
 <body>
 <header><div class="wrap"><a class="brand" href="https://esote.io" aria-label="ESOTE home">ESOT<span class="bar-e">E</span></a><span class="product">Image Saver</span></div></header>
+<main>
 <div class="hero"><div class="wrap">
   <h1>Save any image as PNG, JPG or WebP.</h1>
-  <p>Right-click, choose the format, done. Converted on your computer, with no tracking and no access to the pages you visit. Free, and the code is open.</p>
+  <p>Right-click, choose the format, done. Converted on your computer, with no tracking, and it never reads the pages you visit. Free, and the code is open.</p>
   <a class="btn" id="install" href="https://chromewebstore.google.com/">Add to Chrome, free</a>
   <a class="btn ghost" href="https://github.com/atmosfree/esote-image-saver">Read the code</a>
 </div></div>
-<main class="wrap">
+<div class="wrap">
   <section>
     <h2>What it does</h2>
     <div class="grid">
       <div><h3>Any image, three formats</h3><p>Reads PNG, JPEG, WebP, GIF, BMP, ICO, AVIF and SVG. Saves PNG, JPG or WebP, with quality you choose.</p></div>
       <div><h3>Nothing leaves your computer</h3><p>No analytics, no accounts, no servers. The only request is your browser fetching the image you chose.</p></div>
       <div><h3>Cleaner files</h3><p>Hidden details such as camera data and GPS location are removed, and phone photos are turned the right way up.</p></div>
-      <div><h3>The least access Chrome allows</h3><p>No access to your pages. Chrome asks once per site before an image can be read, and you can take that back at any time.</p></div>
+      <div><h3>Access only where you allow it</h3><p>Chrome asks once per site, in its standard words “Read and change your data on” that site. Image Saver only downloads the image you chose, and you can take access back at any time.</p></div>
     </div>
   </section>
   <section>
     <h2>Why we made it</h2>
-    <p>In March 2026 Google removed a popular image converter with over a million users after its new owner added code that hijacked shopping links. Image Saver does the same job in code anyone can check. Every release can be rebuilt from the public source, byte for byte, and we will not sell the extension.</p>
+    <p>In March 2026 Google removed a popular image converter with over a million users after it was found injecting affiliate codes into shopping links (<a href="https://www.ghacks.net/2026/03/19/chrome-extension-save-image-as-type-was-hijacked-putting-over-1-million-users-at-risk/">report</a>). Image Saver does the same job in code anyone can check. Every release we upload can be rebuilt from the public source, byte for byte, and we will not sell the extension.</p>
   </section>
   <section>
     <h2>Permissions</h2>
@@ -40,11 +41,12 @@
         <tr><td>Downloads</td><td>Saves the converted file</td></tr>
         <tr><td>Offscreen document</td><td>A hidden extension page where the conversion runs</td></tr>
         <tr><td>Storage</td><td>Remembers your quality settings</td></tr>
-        <tr><td>Read images from a site (asked per site)</td><td>Lets the extension download the image you chose from that site</td></tr>
+        <tr><td>“Read and change your data on” a site (Chrome’s wording; asked per site)</td><td>Lets the extension download the image you chose from that site. It never reads or changes the page.</td></tr>
       </tbody>
     </table>
   </section>
+</div>
 </main>
-<footer><div class="wrap"><span>Made by <a href="https://esote.io">ESOTE</a> · contact@esote.io</span><span><a href="privacy.html">Privacy policy</a> · <a href="https://github.com/atmosfree/esote-image-saver">Source code</a></span></div></footer>
+<footer><div class="wrap"><span>Made by <a href="https://esote.io">ESOTE</a> · <a href="mailto:contact@esote.io">contact@esote.io</a></span><span><a href="privacy.html">Privacy policy</a> · <a href="https://github.com/atmosfree/esote-image-saver">Source code</a></span></div></footer>
 </body>
 </html>

@@ -36,7 +36,7 @@
     "message": "Klicken Sie mit der rechten Maustaste auf ein Bild, wählen Sie „Bild als PNG, JPG oder WebP speichern“ und dann das gewünschte Format."
   },
   "welcomeAccess": {
-    "message": "Wenn Sie zum ersten Mal ein Bild von einer neuen Website speichern, fragt Chrome, ob Image Saver Bilder dieser Website lesen darf. Wählen Sie „Zulassen“, um es zu speichern. Mehr Zugriff wird nie erfragt, und Sie können ihn unten jederzeit entfernen."
+    "message": "Wenn Sie zum ersten Mal von einer neuen Website speichern, bittet Chrome darum, Image Saver das Lesen und Ändern Ihrer Daten auf dieser Website zu erlauben. Das ist die Standardformulierung von Chrome: Image Saver lädt nur das gewählte Bild herunter. Die genannte Website kann der Server des Bildes sein (zum Beispiel cdn.example.com), nicht die Seite, die Sie gerade sehen. Wählen Sie „Zulassen“, um zu speichern. Sie können den Zugriff unten jederzeit entfernen."
   },
   "howTitle": {
     "message": "So funktioniert es"
@@ -75,7 +75,7 @@
     "message": "Bei jedem Bild fragen, wo es gespeichert wird"
   },
   "askWhereHelp": {
-    "message": "Wenn aus, landen Bilder direkt in Ihrem Download-Ordner."
+    "message": "Wenn deaktiviert, werden Bilder direkt in Ihrem Download-Ordner gespeichert."
   },
   "saved": {
     "message": "Gespeichert"
@@ -90,7 +90,10 @@
     "message": "Auf allen Websites erlauben"
   },
   "allSitesHelp": {
-    "message": "Erspart die Frage bei jeder neuen Website. Chrome beschreibt das als Lesen und Ändern von Daten auf allen Websites, weil es diesen Zugriff so nennt. Image Saver nutzt ihn nur, um das Bild herunterzuladen, auf das Sie rechtsklicken."
+    "message": "Erspart die Frage bei jeder neuen Website. Chrome beschreibt das als Lesen und Ändern aller Ihrer Daten auf allen Websites. Image Saver erhält diese Möglichkeit überall, nutzt sie aber nur, um Bilder herunterzuladen, auf die Sie mit der rechten Maustaste klicken. Lassen Sie die Option aus, wenn Sie Websites lieber einzeln erlauben."
+  },
+  "allSitesListItem": {
+    "message": "Alle Websites"
   },
   "allowedSitesTitle": {
     "message": "Erlaubte Websites"
@@ -114,7 +117,7 @@
     "message": "Datenschutz"
   },
   "privacyBody": {
-    "message": "Image Saver erhebt keine Daten. Keine Statistiken, kein Konto, keine Server. Die einzige Netzwerkanfrage ist Ihr Browser, der das gewählte Bild von der Website abruft, auf der es liegt."
+    "message": "Image Saver erhebt keine Daten. Keine Statistiken, kein Konto, keine Server. Die einzige Netzwerkanfrage stellt Ihr Browser, wenn er das gewählte Bild von seiner Website abruft."
   },
   "privacyLink": {
     "message": "Datenschutzerklärung lesen"
@@ -170,6 +173,21 @@
   "statusDeniedBody": {
     "message": "Der Zugriff wurde nicht erlaubt, daher wurde das Bild nicht gespeichert."
   },
+  "statusPermissionDeniedBody": {
+    "message": "Chrome hat keinen Zugriff erteilt, daher wurde das Bild nicht umgewandelt. Sie können den Zugriff erlauben und es erneut versuchen oder die Originaldatei unverändert speichern."
+  },
+  "statusPrivateNetworkTitle": {
+    "message": "Dieses Bild kann hier nicht gespeichert werden"
+  },
+  "statusPrivateNetworkBody": {
+    "message": "Das Bild liegt auf Ihrem Computer oder in Ihrem lokalen Netzwerk, die Seite, die es zeigt, aber nicht. Zum Schutz der Geräte in Ihrem Netzwerk speichert Image Saver solche Bilder nur von Seiten im selben Netzwerk."
+  },
+  "statusLocalFileBody": {
+    "message": "Image Saver wandelt nur Bilder von Websites um, keine Dateien auf Ihrem Computer."
+  },
+  "technicalDetails": {
+    "message": "Technische Details"
+  },
   "statusUnsupportedTitle": {
     "message": "Dieses Bild kann nicht gespeichert werden"
   },
@@ -201,7 +219,7 @@
     "message": "Dieses Bild ist zu groß"
   },
   "statusTooLargeBody": {
-    "message": "Image Saver wandelt Bilder bis 100 MB und 134 Millionen Pixel um, damit Ihrem Browser nicht der Speicher ausgeht."
+    "message": "Image Saver wandelt Bilder bis 100 MB und 50 Millionen Pixel um, damit Ihrem Browser nicht der Speicher ausgeht."
   },
   "statusDecodeFailedTitle": {
     "message": "Dieses Bild konnte nicht gelesen werden"

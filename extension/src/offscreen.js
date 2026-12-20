@@ -16,18 +16,19 @@ const created = new Set();
 async function handle(msg) {
   if (msg.type === 'convert') {
     const { src, format, quality } = msg;
+    const credentials = msg.credentials === 'include' ? 'include' : 'omit';
     if (!isFormatId(format) || classifySource(src).kind === 'unsupported') {
       return { ok: false, code: 'unsupported_url' };
     }
     const q = typeof quality === 'number' && quality > 0 && quality <= 1 ? quality : undefined;
     try {
-      const { blob, width, height, sourceType } = await convertImage(src, format, q);
+      const { blob, width, height, sourceType } = await convertImage(src, format, q, credentials);
       const url = URL.createObjectURL(blob);
       created.add(url);
       return { ok: true, url, size: blob.size, width, height, sourceType };
     } catch (e) {
-      if (e instanceof ConvertError) return { ok: false, code: e.code, detail: e.detail };
-      return { ok: false, code: 'decode_failed', detail: e instanceof Error ? e.message : String(e) };
+      if (e instanceof ConvertError) return { ok: false, code: e.code, detail: e.detail, sourceType: e.sourceType };
+      return { ok: false, code: 'decode_failed' };
     }
   }
   if (msg.type === 'revoke') {

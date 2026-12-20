@@ -58,18 +58,18 @@ try {
   await opts.setViewport({ width: 1060, height: 1400 });
   await opts.goto(`chrome-extension://${id}/pages/options.html?welcome=1`);
   await opts.waitForSelector('body[data-ready="1"]');
-  const optsPng = Buffer.from(await opts.screenshot({ clip: { x: 0, y: 0, width: 1060, height: 600 } })).toString('base64');
-  await page.setContent(frame('No tracking. No access to your pages. You choose the quality.', `<img alt="" src="data:image/png;base64,${optsPng}" style="width:1060px;height:600px;box-shadow:0 10px 40px rgba(0,0,0,.35)">`));
+  const optsPng = Buffer.from(await opts.screenshot({ clip: { x: 0, y: 0, width: 1060, height: 585 } })).toString('base64');
+  await page.setContent(frame('No tracking. Never reads your pages. You choose the quality.', `<img alt="" src="data:image/png;base64,${optsPng}" style="width:1060px;height:600px;box-shadow:0 10px 40px rgba(0,0,0,.35)">`));
   await page.screenshot({ path: out('screenshot-2-settings.png') });
 
-  // 3. Per-site access window.
+  // 3. Help when a save is not possible (the real status window).
   const st = await browser.newPage();
-  await st.setViewport({ width: 480, height: 330, deviceScaleFactor: 1.5 });
-  await st.goto(`chrome-extension://${id}/pages/status.html?code=permission_needed&format=png&src=${encodeURIComponent('https://images.example.com/lake.webp')}`);
+  await st.setViewport({ width: 500, height: 290, deviceScaleFactor: 1.5 });
+  await st.goto(`chrome-extension://${id}/pages/status.html?code=decode_failed&format=png&type=png&src=${encodeURIComponent('https://images.example.com/scan.png')}`);
   await st.waitForSelector('body[data-ready="1"]');
   const stPng = Buffer.from(await st.screenshot()).toString('base64');
-  await page.setContent(frame('It asks before reading images from a new site. Once.', `<img alt="" src="data:image/png;base64,${stPng}" style="width:720px;height:495px;box-shadow:0 10px 40px rgba(0,0,0,.35);margin-top:30px">`));
-  await page.screenshot({ path: out('screenshot-3-access.png') });
+  await page.setContent(frame('If an image can’t be converted, it tells you why and what to do.', `<img alt="" src="data:image/png;base64,${stPng}" style="width:750px;height:435px;margin-top:40px;box-shadow:0 10px 40px rgba(0,0,0,.35)">`));
+  await page.screenshot({ path: out('screenshot-3-help.png') });
 } finally {
   await browser.close();
   await rm(tmp, { recursive: true, force: true });

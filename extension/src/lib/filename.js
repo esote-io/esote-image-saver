@@ -5,14 +5,17 @@
 
 import { FORMATS } from './formats.js';
 
-export const MAX_BASE_LENGTH = 100;
+export const MAX_BASE_LENGTH = 100; // characters
+// Bytes, in UTF-8. Linux and macOS allow 255 bytes per name; this leaves room for Chrome's
+// " (123)" when a file already exists, plus the extension.
+export const MAX_BASE_BYTES = 150;
 const FALLBACK = 'image';
 
 // Control characters, characters Windows or Chrome reject, and "~" (Chrome refuses it).
 const ILLEGAL = /[\u0000-\u001f\u007f-\u009f<>:"/\\|?*~]/g;
 // Bidi controls, zero-width characters, BOM, and other invisible format characters.
 const INVISIBLE = /[\u00ad\u061c\u115f\u1160\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0]/g;
-const WINDOWS_RESERVED = /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])$/i;
+const WINDOWS_RESERVED = /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³]|conin\$|conout\$|clock\$)$/i;
 // Extensions we strip from the source name before adding the new one.
 const KNOWN_EXT = /\.(png|jpe?g|jfif|pjpeg|pjp|webp|gif|bmp|ico|cur|svgz?|avif|tiff?|apng|heic|heif|jxl|php|aspx?|jsp|cgi)$/i;
 
@@ -52,9 +55,11 @@ export function sanitizeBaseName(name) {
   out = out.replace(/\.{2,}/g, '.');
   out = out.replace(/^[\s.]+|[\s.]+$/g, '');
   // Trim by code points, never splitting a surrogate pair.
-  const chars = Array.from(out);
-  if (chars.length > MAX_BASE_LENGTH) out = chars.slice(0, MAX_BASE_LENGTH).join('').replace(/[\s.]+$/g, '');
-  if (WINDOWS_RESERVED.test(out.split('.')[0])) out = '_' + out;
+  const chars = Array.from(out).slice(0, MAX_BASE_LENGTH);
+  const enc = new TextEncoder();
+  while (chars.length && enc.encode(chars.join('')).length > MAX_BASE_BYTES) chars.pop();
+  out = chars.join('').replace(/[\s.]+$/g, '');
+  if (WINDOWS_RESERVED.test(out.split('.')[0].trimEnd())) out = '_' + out;
   if (!out || /^_+$/.test(out)) return FALLBACK;
   return out;
 }
@@ -84,4 +89,28 @@ export function asciiFilename(filename) {
     .replace(/[^\x20-\x7e]+/g, '_')
     .replace(/_+/g, '_');
   return `${sanitizeBaseName(base)}${ext.replace(/[^\x20-\x7e]/g, '')}`;
+}
+
+/** File extensions for the source types we recognise, used when saving the original file. */
+const ORIGINAL_EXT = Object.freeze({ png: 'png', jpeg: 'jpg', gif: 'gif', webp: 'webp', bmp: 'bmp', ico: 'ico', avif: 'avif', tiff: 'tif' });
+const URL_IMAGE_EXT = /\.(png|jpe?g|gif|webp|bmp|ico|avif|tiff?)$/i;
+
+/**
+ * Name for saving the original, unconverted file. The extension comes from the bytes we
+ * recognised, or else from an image extension in the URL; never from the server. SVG is
+ * never offered, because an SVG opened from disk can run script.
+ * @param {string} src
+ * @param {string} [sourceType] the sniffed type, if known
+ * @returns {string | null} null when we cannot be sure the file is a plain image
+ */
+export function originalFilename(src, sourceType) {
+  const base = sanitizeBaseName(baseNameFromUrl(src));
+  if (sourceType && Object.prototype.hasOwnProperty.call(ORIGINAL_EXT, sourceType)) {
+    return `${base}.${ORIGINAL_EXT[/** @type {keyof typeof ORIGINAL_EXT} */ (sourceType)]}`;
+  }
+  if (sourceType) return null;
+  const m = URL_IMAGE_EXT.exec(baseNameFromUrl(src));
+  if (!m) return null;
+  const ext = m[1].toLowerCase().replace('jpeg', 'jpg').replace('tiff', 'tif');
+  return `${base}.${ext}`;
 }

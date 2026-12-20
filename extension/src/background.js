@@ -2,24 +2,27 @@
 // has the offscreen document convert the image, and saves the result with the downloads API.
 // No analytics, no remote code, no network requests other than fetching the image itself.
 
+import { credentialsFor, isPrivateHost } from './lib/convert.js';
 import { isErrorCode } from './lib/errors.js';
-import { asciiFilename, buildFilename } from './lib/filename.js';
+import { asciiFilename, buildFilename, originalFilename } from './lib/filename.js';
 import { FORMATS, FORMAT_IDS, MENU_PARENT_ID, formatFromMenuId, isFormatId, menuIdFor } from './lib/formats.js';
 import { encoderQuality, loadSettings } from './lib/settings.js';
 import { classifySource } from './lib/source.js';
 
 const OFFSCREEN_PATH = 'src/offscreen.html';
 const STATUS_PATH = 'pages/status.html';
+const STATUS_WINDOW_KEY = 'statusWindowId';
+const PENDING_PREFIX = 'pending:';
+
+/** @typedef {{ok: true, downloadId: number, filename?: string} | {ok: false, code: string, detail?: string, sourceType?: string, reported?: boolean}} SaveResult */
+
+const errText = (/** @type {unknown} */ e) => (e instanceof Error ? e.message : String(e));
 
 // ---------- Menu ----------
 
 export async function createMenus() {
   await chrome.contextMenus.removeAll();
-  chrome.contextMenus.create({
-    id: MENU_PARENT_ID,
-    title: chrome.i18n.getMessage('menuParent'),
-    contexts: ['image'],
-  });
+  chrome.contextMenus.create({ id: MENU_PARENT_ID, title: chrome.i18n.getMessage('menuParent'), contexts: ['image'] });
   for (const format of FORMAT_IDS) {
     chrome.contextMenus.create({
       id: menuIdFor(format),
@@ -43,26 +46,41 @@ export async function requestSiteAccess(pattern) {
     const granted = await chrome.permissions.request({ origins: [pattern] });
     return granted ? 'granted' : 'denied';
   } catch {
-    // Not in a user gesture (e.g. Chrome changed the rules): check whether we already have it.
+    // Not in a user gesture: check whether we already have it.
     const has = await chrome.permissions.contains({ origins: [pattern] });
     return has ? 'granted' : 'needs_prompt';
   }
 }
 
-// ---------- Status window ----------
+// ---------- Status window (one at a time, reused) ----------
 
 /**
- * Opens a small window explaining what went wrong, or asking for access.
+ * Shows a small window explaining what went wrong, or asking for access.
  * @param {Record<string, string>} params
  */
 export async function showStatus(params) {
   const url = chrome.runtime.getURL(`${STATUS_PATH}?${new URLSearchParams(params)}`);
-  await chrome.windows.create({ url, type: 'popup', width: 480, height: 420, focused: true });
+  const stored = (await chrome.storage.session.get(STATUS_WINDOW_KEY))[STATUS_WINDOW_KEY];
+  if (typeof stored === 'number') {
+    try {
+      const win = await chrome.windows.get(stored, { populate: true });
+      const tab = win.tabs?.[0];
+      if (tab?.id !== undefined) {
+        await chrome.tabs.update(tab.id, { url });
+        await chrome.windows.update(stored, { focused: true });
+        return;
+      }
+    } catch {
+      // The window was closed; open a new one.
+    }
+  }
+  const win = await chrome.windows.create({ url, type: 'popup', width: 500, height: 480, focused: true });
+  if (win?.id !== undefined) await chrome.storage.session.set({ [STATUS_WINDOW_KEY]: win.id });
 }
 
 // ---------- Offscreen document ----------
-// Creating and closing the offscreen document run one at a time (a simple lock), and it is
-// only closed when no conversion is running and no download is still reading from it.
+// Creating and closing run one at a time (a simple lock). It is closed only when no conversion
+// is running and no download is still reading from it.
 
 /** @type {Promise<unknown>} */
 let lifecycle = Promise.resolve();
@@ -101,8 +119,8 @@ function ensureOffscreen() {
 function closeOffscreenIfIdle() {
   return withLifecycleLock(async () => {
     if (activeJobs > 0) return;
-    if ((await pendingIds()).length > 0) return;
-    if (activeJobs > 0) return;
+    await sweepPending();
+    if ((await pendingKeys()).length > 0 || activeJobs > 0) return;
     if (await hasOffscreen()) await chrome.offscreen.closeDocument().catch(() => {});
   });
 }
@@ -112,39 +130,59 @@ async function toOffscreen(msg) {
   try {
     return await chrome.runtime.sendMessage({ target: 'offscreen', ...msg });
   } catch (e) {
-    // The document may have been closed by Chrome; create it again and retry once.
-    if (!String(e instanceof Error ? e.message : e).includes('Receiving end does not exist')) throw e;
+    if (!errText(e).includes('Receiving end does not exist')) throw e;
     await ensureOffscreen();
     return chrome.runtime.sendMessage({ target: 'offscreen', ...msg });
   }
 }
 
-// ---------- Pending downloads (so blob URLs are freed when the save finishes) ----------
-// One storage.session key per download (memory only, cleared when Chrome closes), so
-// parallel saves never overwrite each other's records.
+// ---------- Pending downloads ----------
+// One storage.session key per download (memory only), so parallel saves never overwrite each
+// other. The record lets us free the converted file and report a failed save.
 
-const PENDING_PREFIX = 'pending:';
+/** @typedef {{url: string, src: string, format: string}} PendingRecord */
 
-async function pendingIds() {
-  const all = await chrome.storage.session.get(null);
-  return Object.keys(all).filter((k) => k.startsWith(PENDING_PREFIX));
+async function pendingKeys() {
+  return Object.keys(await chrome.storage.session.get(null)).filter((k) => k.startsWith(PENDING_PREFIX));
 }
 
-/** @param {number} downloadId */
-async function finishDownload(downloadId) {
+/**
+ * Finishes records whose download is gone or no longer running (for example after the
+ * service worker was stopped and missed the event).
+ */
+async function sweepPending() {
+  for (const key of await pendingKeys()) {
+    const id = Number(key.slice(PENDING_PREFIX.length));
+    const [item] = await chrome.downloads.search({ id });
+    if (!item || item.state !== 'in_progress') await finishDownload(id, item?.error, { skipClose: true });
+  }
+}
+
+/**
+ * @param {number} downloadId
+ * @param {string} [error] Chrome's interrupt reason, if the download failed
+ * @param {{skipClose?: boolean}} [opts]
+ */
+async function finishDownload(downloadId, error, opts = {}) {
   const key = PENDING_PREFIX + downloadId;
-  const r = await chrome.storage.session.get(key);
-  const url = r[key];
-  if (typeof url !== 'string') return;
+  const rec = /** @type {PendingRecord | undefined} */ ((await chrome.storage.session.get(key))[key]);
+  if (!rec || typeof rec.url !== 'string') return;
   await chrome.storage.session.remove(key);
-  if (await hasOffscreen()) await toOffscreen({ type: 'revoke', url }).catch(() => {});
-  await closeOffscreenIfIdle();
+  if (await hasOffscreen()) await toOffscreen({ type: 'revoke', url: rec.url }).catch(() => {});
+  if (error && error !== 'USER_CANCELED') {
+    await showStatus({ code: 'download_failed', src: rec.src, format: rec.format, detail: error.slice(0, 40) });
+  }
+  if (!opts.skipClose) await closeOffscreenIfIdle();
 }
 
 /** @param {chrome.downloads.DownloadDelta} delta */
 export async function onDownloadChanged(delta) {
   const state = delta.state?.current;
-  if (state === 'complete' || state === 'interrupted') await finishDownload(delta.id);
+  if (state === 'complete' || state === 'interrupted') {
+    let error = delta.error?.current;
+    if (state === 'interrupted' && !error) error = (await chrome.downloads.search({ id: delta.id }))[0]?.error;
+    await finishDownload(delta.id, state === 'interrupted' ? error ?? 'FAILED' : undefined);
+  }
 }
 
 // ---------- Saving ----------
@@ -160,58 +198,70 @@ async function startDownload(url, filename, saveAs) {
   } catch (e) {
     // Some systems cannot store non-ASCII file names; Chrome then says "Invalid filename".
     const ascii = asciiFilename(filename);
-    if (ascii === filename || !String(e instanceof Error ? e.message : e).includes('Invalid filename')) throw e;
+    if (ascii === filename || !errText(e).includes('Invalid filename')) throw e;
     return chrome.downloads.download({ url, filename: ascii, saveAs, conflictAction: 'uniquify' });
   }
 }
 
 /**
- * Converts and saves. Returns a result object (used by tests and the status page).
+ * Converts and saves.
  * @param {string} src
  * @param {import('./lib/formats.js').FormatId} format
- * @returns {Promise<{ok: true, downloadId: number, filename: string} | {ok: false, code: string, detail?: string}>}
+ * @param {string} [pageUrl] the page or frame showing the image, to decide whether cookies go along
+ * @returns {Promise<SaveResult>}
  */
-export async function saveConverted(src, format) {
+export async function saveConverted(src, format, pageUrl) {
   activeJobs++;
   try {
     const settings = await loadSettings();
     await ensureOffscreen();
-    const res = await toOffscreen({ type: 'convert', src, format, quality: encoderQuality(settings, format) });
-    if (!res?.ok) return { ok: false, code: isErrorCode(res?.code) ? res.code : 'decode_failed', detail: res?.detail };
-    const filename = buildFilename(src, format);
+    const res = await toOffscreen({
+      type: 'convert',
+      src,
+      format,
+      quality: encoderQuality(settings, format),
+      credentials: credentialsFor(src, pageUrl),
+    });
+    if (!res?.ok) {
+      return { ok: false, code: isErrorCode(res?.code) ? res.code : 'decode_failed', detail: res?.detail, sourceType: res?.sourceType };
+    }
     let downloadId;
     try {
-      downloadId = await startDownload(res.url, filename, settings.askWhereToSave);
+      downloadId = await startDownload(res.url, buildFilename(src, format), settings.askWhereToSave);
     } catch (e) {
       await toOffscreen({ type: 'revoke', url: res.url }).catch(() => {});
-      return { ok: false, code: 'download_failed', detail: e instanceof Error ? e.message : String(e) };
+      return { ok: false, code: 'download_failed' };
     }
-    await chrome.storage.session.set({ [PENDING_PREFIX + downloadId]: res.url });
-    // A small file can finish before the line above runs, so its "complete" event found no
-    // record. Check once more now that the record exists.
+    /** @type {PendingRecord} */
+    const rec = { url: res.url, src: src.startsWith('data:') ? '' : src, format };
+    await chrome.storage.session.set({ [PENDING_PREFIX + downloadId]: rec });
+    // A small file can finish before the line above runs; its event then found no record.
     const [item] = await chrome.downloads.search({ id: downloadId });
-    if (!item || item.state !== 'in_progress') void finishDownload(downloadId);
-    return { ok: true, downloadId, filename };
+    if (!item || item.state !== 'in_progress') void finishDownload(downloadId, item?.state === 'interrupted' ? item.error : undefined);
+    return { ok: true, downloadId };
   } catch (e) {
-    return { ok: false, code: 'decode_failed', detail: e instanceof Error ? e.message : String(e) };
+    return { ok: false, code: 'decode_failed' };
   } finally {
     activeJobs--;
   }
 }
 
 /**
- * Saves the original file without converting it (offered when conversion is impossible).
+ * Saves the original file unconverted, under a name we choose (never the server's), and only
+ * when we know it is a plain image type.
  * @param {string} src
+ * @param {string} [sourceType]
+ * @returns {Promise<SaveResult>}
  */
-export async function saveOriginal(src) {
-  const info = classifySource(src);
-  if (info.kind === 'unsupported') return { ok: false, code: 'unsupported_url' };
+export async function saveOriginal(src, sourceType) {
+  if (classifySource(src).kind !== 'http') return { ok: false, code: 'unsupported_url' };
+  const filename = originalFilename(src, sourceType || undefined);
+  if (!filename) return { ok: false, code: 'not_image' };
   const settings = await loadSettings();
   try {
-    const downloadId = await chrome.downloads.download({ url: src, saveAs: settings.askWhereToSave, conflictAction: 'uniquify' });
-    return { ok: true, downloadId };
-  } catch (e) {
-    return { ok: false, code: 'download_failed', detail: e instanceof Error ? e.message : String(e) };
+    return { ok: true, downloadId: await startDownload(src, filename, settings.askWhereToSave) };
+  } catch {
+    return { ok: false, code: 'download_failed' };
   }
 }
 
@@ -219,14 +269,19 @@ export async function saveOriginal(src) {
  * Runs a save and reports any failure in the status window.
  * @param {string} src
  * @param {import('./lib/formats.js').FormatId} format
+ * @param {string} [pageUrl]
+ * @returns {Promise<SaveResult>}
  */
-export async function saveAndReport(src, format) {
-  const result = await saveConverted(src, format);
+export async function saveAndReport(src, format, pageUrl) {
+  const result = await saveConverted(src, format, pageUrl);
   if (!result.ok) {
     /** @type {Record<string, string>} */
     const params = { code: result.code, src: src.startsWith('data:') ? '' : src, format };
-    if (result.detail) params.detail = result.detail.slice(0, 200);
+    if (result.detail) params.detail = result.detail.slice(0, 40);
+    if (result.sourceType) params.type = result.sourceType;
+    if (pageUrl && classifySource(pageUrl).kind === 'http') params.page = pageUrl;
     await showStatus(params);
+    return { ...result, reported: true };
   }
   return result;
 }
@@ -234,13 +289,14 @@ export async function saveAndReport(src, format) {
 // ---------- Click handling ----------
 
 /**
- * @param {chrome.contextMenus.OnClickData} info
- * @returns {Promise<object>}
+ * @param {Pick<chrome.contextMenus.OnClickData, 'menuItemId' | 'srcUrl' | 'pageUrl' | 'frameUrl'>} info
+ * @returns {Promise<SaveResult | {ok: false, code: string}>}
  */
 export async function onMenuClick(info) {
   const format = formatFromMenuId(info.menuItemId);
   if (!format) return { ok: false, code: 'ignored' };
   const src = info.srcUrl ?? '';
+  const pageUrl = info.frameUrl || info.pageUrl || '';
   const source = classifySource(src);
 
   if (source.kind === 'unsupported') {
@@ -248,33 +304,39 @@ export async function onMenuClick(info) {
     return { ok: false, code: 'unsupported_url' };
   }
   if (source.kind === 'http') {
+    // A public page must not be able to point us at a device on the person's own network.
+    const page = classifySource(pageUrl);
+    const pagePrivate = page.kind === 'http' && isPrivateHost(new URL(pageUrl).hostname);
+    if (isPrivateHost(new URL(src).hostname) && !pagePrivate) {
+      await showStatus({ code: 'private_network', format });
+      return { ok: false, code: 'private_network' };
+    }
     const access = await requestSiteAccess(source.pattern);
-    if (access === 'denied') return { ok: false, code: 'permission_denied' };
-    if (access === 'needs_prompt') {
-      await showStatus({ code: 'permission_needed', src, format });
+    if (access !== 'granted') {
+      /** @type {Record<string, string>} */
+      const params = { code: 'permission_needed', src, format };
+      if (access === 'denied') params.denied = '1';
+      if (page.kind === 'http') params.page = pageUrl;
+      await showStatus(params);
       return { ok: false, code: 'permission_needed' };
     }
   }
-  return saveAndReport(src, format);
+  return saveAndReport(src, format, pageUrl);
 }
 
 // ---------- Messages from the extension's own pages ----------
 
-/**
- * @param {any} msg
- * @param {chrome.runtime.MessageSender} sender
- */
-async function onPageMessage(msg, sender) {
+/** @param {any} msg */
+async function onPageMessage(msg) {
   if (msg.type === 'retry' && isFormatId(msg.format) && typeof msg.src === 'string') {
     const source = classifySource(msg.src);
-    if (source.kind === 'unsupported') return { ok: false, code: 'unsupported_url' };
-    if (source.kind === 'http' && !(await chrome.permissions.contains({ origins: [source.pattern] }))) {
-      return { ok: false, code: 'permission_needed' };
-    }
-    return saveAndReport(msg.src, msg.format);
+    if (source.kind !== 'http') return { ok: false, code: 'unsupported_url' };
+    if (!(await chrome.permissions.contains({ origins: [source.pattern] }))) return { ok: false, code: 'permission_needed' };
+    const page = typeof msg.page === 'string' && classifySource(msg.page).kind === 'http' ? msg.page : undefined;
+    return saveAndReport(msg.src, msg.format, page);
   }
   if (msg.type === 'saveOriginal' && typeof msg.src === 'string') {
-    return saveOriginal(msg.src);
+    return saveOriginal(msg.src, typeof msg.sourceType === 'string' ? msg.sourceType : undefined);
   }
   return { ok: false, code: 'unknown_message' };
 }
@@ -300,11 +362,18 @@ chrome.downloads.onChanged.addListener((delta) => {
   void onDownloadChanged(delta);
 });
 
+chrome.windows.onRemoved.addListener(async (windowId) => {
+  const stored = (await chrome.storage.session.get(STATUS_WINDOW_KEY))[STATUS_WINDOW_KEY];
+  if (stored === windowId) await chrome.storage.session.remove(STATUS_WINDOW_KEY);
+});
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg || msg.target !== 'background') return false;
   // Only our own extension pages may ask for a save; web pages cannot message us at all.
-  const pagesBase = chrome.runtime.getURL('pages/');
-  if (sender.id !== chrome.runtime.id || !sender.url?.startsWith(pagesBase)) return false;
-  onPageMessage(msg, sender).then(sendResponse);
+  if (sender.id !== chrome.runtime.id || !sender.url?.startsWith(chrome.runtime.getURL('pages/'))) return false;
+  onPageMessage(msg).then(sendResponse, () => sendResponse({ ok: false, code: 'decode_failed' }));
   return true;
 });
+
+// After a restart, free anything a stopped worker left behind.
+void closeOffscreenIfIdle();

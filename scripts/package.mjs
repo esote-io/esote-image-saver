@@ -3,7 +3,7 @@
 // attributes), so anyone can rebuild it from the tagged commit and compare the checksum.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cp, mkdir, mkdtemp, readFile, readdir, rm, utimes, writeFile } from 'node:fs/promises';
+import { chmod, cp, mkdir, mkdtemp, readFile, readdir, rm, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,7 +33,10 @@ try {
   const bad = files.filter((f) => !/^(manifest\.json|_locales\/[a-z]{2}\/messages\.json|icons\/icon-\d+\.png|src\/.+\.(js|html)|pages\/.+\.(js|html|css))$/.test(f));
   if (bad.length) throw new Error(`Unexpected files in extension/: ${bad.join(', ')}`);
   const fixed = new Date('2026-01-01T00:00:00Z');
-  for (const f of files) await utimes(join(stage, f), fixed, fixed);
+  for (const f of files) {
+    await chmod(join(stage, f), 0o644);
+    await utimes(join(stage, f), fixed, fixed);
+  }
   await mkdir(join(ROOT, 'dist'), { recursive: true });
   const zipPath = join(ROOT, 'dist', `esote-image-saver-${manifest.version}.zip`);
   await rm(zipPath, { force: true });
