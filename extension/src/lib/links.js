@@ -3,6 +3,6 @@ export const LINKS = Object.freeze({
   esote: 'https://esote.io',
   home: 'https://imagesaver.esote.io',
   privacy: 'https://imagesaver.esote.io/privacy.html',
-  source: 'https://github.com/atmosfree/esote-image-saver',
-  support: 'https://github.com/atmosfree/esote-image-saver/issues',
+  source: 'https://github.com/esote-io/esote-image-saver',
+  support: 'https://github.com/esote-io/esote-image-saver/issues',
 });

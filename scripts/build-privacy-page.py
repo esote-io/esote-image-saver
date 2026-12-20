@@ -2,13 +2,13 @@
 # Run after any change to PRIVACY.md:  python3 scripts/build-privacy-page.py
 import html, os, re
 root = os.path.join(os.path.dirname(__file__), '..')
-REPO = 'https://github.com/atmosfree/esote-image-saver/blob/main/'
+REPO = 'https://github.com/esote-io/esote-image-saver/blob/main/'
 
 def inline(s):
     s = html.escape(s, quote=False)
     s = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', s)
     s = re.sub(r'`(.+?)`', r'<code>\1</code>', s)
-    return re.sub(r'\[(.+?)\]\((.+?)\)', lambda m: f'<a href="{m.group(2) if m.group(2).startswith("http") else REPO + m.group(2)}">{m.group(1)}</a>', s)
+    return re.sub(r'\[([^\[\]]+)\]\(([^()]+)\)', lambda m: f'<a href="{m.group(2) if m.group(2).startswith("http") else REPO + m.group(2)}">{m.group(1)}</a>', s)
 
 lines = open(os.path.join(root, 'PRIVACY.md'), encoding='utf-8').read().splitlines()
 out, i = [], 0

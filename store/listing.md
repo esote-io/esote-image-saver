@@ -32,14 +32,14 @@ Private by design
 Open and verifiable
 The code is public (MIT licence), each release zip we upload can be rebuilt byte for byte from the source, and we will not sell or transfer the extension.
 
-Source code: https://github.com/atmosfree/esote-image-saver
+Source code: https://github.com/esote-io/esote-image-saver
 Made by ESOTE: https://esote.io
 
 **Screenshots (1280×800):** store/screenshot-1-menu.png, store/screenshot-2-settings.png, store/screenshot-3-help.png
 **Small promo tile (440×280):** store/promo-440x280.png
 **Icon:** extension/icons/icon-128.png
 **Official URL / Homepage:** https://imagesaver.esote.io
-**Support URL:** https://github.com/atmosfree/esote-image-saver/issues
+**Support URL:** https://github.com/esote-io/esote-image-saver/issues
 
 ## Privacy tab
 
