@@ -97,10 +97,11 @@ export async function encodeImage(image, format, quality) {
  * @param {import('./formats.js').FormatId} format
  * @param {number | undefined} quality
  * @param {RequestCredentials} [credentials]
+ * @param {boolean} [allowPrivate] the page itself is on the local network
  * @returns {Promise<{blob: Blob, width: number, height: number, sourceType: SniffedType}>}
  */
-export async function convertImage(src, format, quality, credentials = 'omit') {
-  const { bytes, type } = await fetchImage(src, { credentials });
+export async function convertImage(src, format, quality, credentials = 'omit', allowPrivate = false) {
+  const { bytes, type } = await fetchImage(src, { credentials, allowPrivate });
   const image = await decodeImage(bytes, type);
   try {
     let blob;

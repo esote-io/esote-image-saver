@@ -54,18 +54,28 @@ export async function requestSiteAccess(pattern) {
 
 // ---------- Status window (one at a time, reused) ----------
 
-/**
- * Shows a small window explaining what went wrong, or asking for access.
- * @param {Record<string, string>} params
- */
-export async function showStatus(params) {
+/** Shows a small window explaining what went wrong, or asking for access (one at a time). */
+/** @type {Promise<unknown>} */
+let statusLock = Promise.resolve();
+
+export function showStatus(/** @type {Record<string, string>} */ params) {
+  const run = statusLock.then(() => openStatus(params), () => openStatus(params));
+  statusLock = run.catch(() => {});
+  return run;
+}
+
+/** @param {Record<string, string>} params */
+async function openStatus(params) {
   const url = chrome.runtime.getURL(`${STATUS_PATH}?${new URLSearchParams(params)}`);
   const stored = (await chrome.storage.session.get(STATUS_WINDOW_KEY))[STATUS_WINDOW_KEY];
   if (typeof stored === 'number') {
     try {
       const win = await chrome.windows.get(stored, { populate: true });
       const tab = win.tabs?.[0];
-      if (tab?.id !== undefined) {
+      // Only ever reuse our own popup showing our own page.
+      const ours = chrome.runtime.getURL(STATUS_PATH);
+      // tab.url is empty until the first load commits; pendingUrl holds it meanwhile.
+      if (win.type === 'popup' && tab?.id !== undefined && (tab.url || tab.pendingUrl || '').startsWith(ours)) {
         await chrome.tabs.update(tab.id, { url });
         await chrome.windows.update(stored, { focused: true });
         return;
@@ -158,12 +168,30 @@ async function sweepPending() {
   }
 }
 
+/** Download ids being finished right now, so two events never report the same one twice. */
+const finishing = new Set();
+
 /**
  * @param {number} downloadId
  * @param {string} [error] Chrome's interrupt reason, if the download failed
  * @param {{skipClose?: boolean}} [opts]
  */
 async function finishDownload(downloadId, error, opts = {}) {
+  if (finishing.has(downloadId)) return;
+  finishing.add(downloadId);
+  try {
+    await finishDownloadOnce(downloadId, error, opts);
+  } finally {
+    finishing.delete(downloadId);
+  }
+}
+
+/**
+ * @param {number} downloadId
+ * @param {string} [error]
+ * @param {{skipClose?: boolean}} [opts]
+ */
+async function finishDownloadOnce(downloadId, error, opts = {}) {
   const key = PENDING_PREFIX + downloadId;
   const rec = /** @type {PendingRecord | undefined} */ ((await chrome.storage.session.get(key))[key]);
   if (!rec || typeof rec.url !== 'string') return;
@@ -221,6 +249,7 @@ export async function saveConverted(src, format, pageUrl) {
       format,
       quality: encoderQuality(settings, format),
       credentials: credentialsFor(src, pageUrl),
+      allowPrivate: pagePrivate(pageUrl),
     });
     if (!res?.ok) {
       return { ok: false, code: isErrorCode(res?.code) ? res.code : 'decode_failed', detail: res?.detail, sourceType: res?.sourceType };
@@ -286,6 +315,11 @@ export async function saveAndReport(src, format, pageUrl) {
   return result;
 }
 
+/** @param {string | undefined} pageUrl */
+function pagePrivate(pageUrl) {
+  return !!pageUrl && classifySource(pageUrl).kind === 'http' && isPrivateHost(new URL(pageUrl).hostname);
+}
+
 // ---------- Click handling ----------
 
 /**
@@ -306,8 +340,7 @@ export async function onMenuClick(info) {
   if (source.kind === 'http') {
     // A public page must not be able to point us at a device on the person's own network.
     const page = classifySource(pageUrl);
-    const pagePrivate = page.kind === 'http' && isPrivateHost(new URL(pageUrl).hostname);
-    if (isPrivateHost(new URL(src).hostname) && !pagePrivate) {
+    if (isPrivateHost(new URL(src).hostname) && !pagePrivate(pageUrl)) {
       await showStatus({ code: 'private_network', format });
       return { ok: false, code: 'private_network' };
     }

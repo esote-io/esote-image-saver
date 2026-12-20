@@ -88,7 +88,18 @@ describe('fetchImage', () => {
     expect(seen[1].credentials).toBe('include');
     expect(seen[0].signal).toBeInstanceOf(AbortSignal);
   });
-  it('retries once without cookies when a request with cookies fails (cross-site redirect)', async () => {
+  it('never follows a redirect with cookies: it fetches again without them', async () => {
+    /** @type {string[]} */
+    const tries = [];
+    const f = /** @type {typeof fetch} */ (async (_u, init) => {
+      tries.push(`${init?.credentials}/${init?.redirect}`);
+      if (init?.redirect === 'manual') return /** @type {any} */ ({ type: 'opaqueredirect', ok: false, status: 0 });
+      return new Response(PNG);
+    });
+    expect((await fetchImage('https://ex.com/a', { fetch: f, credentials: 'include' })).type).toBe('png');
+    expect(tries).toEqual(['include/manual', 'omit/follow']);
+  });
+  it('retries without cookies when the request with cookies fails', async () => {
     /** @type {string[]} */
     const tries = [];
     const f = /** @type {typeof fetch} */ (async (_u, init) => {
@@ -98,6 +109,17 @@ describe('fetchImage', () => {
     });
     expect((await fetchImage('https://ex.com/a', { fetch: f, credentials: 'include' })).type).toBe('png');
     expect(tries).toEqual(['include', 'omit']);
+  });
+  it('refuses a public image that redirected onto the local network', async () => {
+    const redirected = (/** @type {string} */ url) => /** @type {typeof fetch} */ (async () => {
+      const r = new Response(PNG);
+      Object.defineProperty(r, 'url', { value: url });
+      return r;
+    });
+    await expectCode(fetchImage('https://ex.com/a', { fetch: redirected('http://192.168.1.1/admin') }), 'private_network');
+    expect((await fetchImage('https://ex.com/a', { fetch: redirected('http://192.168.1.1/x'), allowPrivate: true })).type).toBe('png');
+    expect((await fetchImage('https://ex.com/a', { fetch: redirected('https://cdn.ex.com/x') })).type).toBe('png');
+    expect((await fetchImage('https://ex.com/a', { fetch: redirected('not a url') })).type).toBe('png');
   });
   it('gives up after the timeout', async () => {
     const f = /** @type {typeof fetch} */ ((_u, init) => new Promise((_r, reject) => init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))));
@@ -187,17 +209,28 @@ describe('headerSize', () => {
     expect(headerSize(new Uint8Array([0xff, 0xd8, 0xff, 0xd9]), 'jpeg')).toBeNull();
     expect(headerSize(new Uint8Array([0xff, 0xd8, 0xff, 0xd0, 0xff, 0xc2, 0, 17, 8, 0, 10, 0, 20, 3, 0, 0, 0]), 'jpeg')).toEqual({ width: 20, height: 10 });
     expect(headerSize(PNG, 'svg')).toBeNull();
+    // AVIF: 'ispe' box with width 5000 and height 4000.
+    const avif = new Uint8Array(64); avif.set(text('\0\0\0\x1cftypavif'), 0); avif.set(text('ispe'), 30); new DataView(avif.buffer).setUint32(38, 5000); new DataView(avif.buffer).setUint32(42, 4000);
+    expect(headerSize(avif, 'avif')).toEqual({ width: 5000, height: 4000 });
+    expect(headerSize(new Uint8Array(64), 'avif')).toBeNull();
+    // ICO: two entries, 16x16 and "0" (=256); and one entry that holds a PNG declaring 30000x30000.
+    const ico = new Uint8Array(38); ico.set([0, 0, 1, 0, 2, 0]); ico[6] = 16; ico[7] = 16; ico[22] = 0; ico[23] = 0;
+    expect(headerSize(ico, 'ico')).toEqual({ width: 256, height: 256 });
+    const png = new Uint8Array(PNG); new DataView(png.buffer).setUint32(16, 30000); new DataView(png.buffer).setUint32(20, 30000);
+    const ico2 = new Uint8Array(22 + png.length); ico2.set([0, 0, 1, 0, 1, 0]); new DataView(ico2.buffer).setUint32(18, 22, true); ico2.set(png, 22);
+    expect(headerSize(ico2, 'ico')).toEqual({ width: 30000, height: 30000 });
+    expect(headerSize(new Uint8Array([0, 0, 1, 0, 0, 0, ...new Array(20).fill(0)]), 'ico')).toBeNull();
   });
 });
 
 describe('isPrivateHost', () => {
   it('recognises loopback, private, link-local and local names', () => {
-    for (const h of ['localhost', 'app.localhost', 'printer.local', '127.0.0.1', '127.5.5.5', '10.1.2.3', '172.16.0.1', '172.31.255.255', '192.168.1.1', '169.254.169.254', '100.64.0.1', '0.0.0.0', '[::1]', '::1', 'fd12:3456::1', 'fe80::1', '::ffff:127.0.0.1', '::ffff:7f00:1']) {
+    for (const h of ['localhost.', 'foo.localhost.', 'router.local.', '[::ffff:0:0]', '[::ffff:6440:1]', '[::7f00:1]', '64:ff9b::a00:1', '::ffff:10.0.0.1', 'fec0::1', 'localhost', 'app.localhost', 'printer.local', '127.0.0.1', '127.5.5.5', '10.1.2.3', '172.16.0.1', '172.31.255.255', '192.168.1.1', '169.254.169.254', '100.64.0.1', '0.0.0.0', '[::1]', '::1', 'fd12:3456::1', 'fe80::1', '::ffff:127.0.0.1', '::ffff:7f00:1']) {
       expect(isPrivateHost(h), h).toBe(true);
     }
   });
   it('treats public hosts as public', () => {
-    for (const h of ['example.com', '8.8.8.8', '172.32.0.1', '192.169.0.1', '11.0.0.1', '2606:4700::1111', 'local.example.com']) {
+    for (const h of ['example.com', 'example.com.', '8.8.8.8', '172.32.0.1', '192.169.0.1', '11.0.0.1', '2606:4700::1111', 'local.example.com', '::ffff:a000:1', '[::ffff:808:808]']) {
       expect(isPrivateHost(h), h).toBe(false);
     }
   });

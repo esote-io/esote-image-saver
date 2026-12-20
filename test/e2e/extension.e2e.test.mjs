@@ -390,8 +390,9 @@ describe('when something goes wrong', () => {
     const page = await waitStatus('not_image');
     assert.doesNotMatch((await page.$eval('main', (m) => m.textContent)) ?? '', /1-800/);
   });
-  it('uses one status window, however many saves fail', async () => {
-    await Promise.all([save(`${A}/nope1.png`, 'png'), save(`${A}/nope2.png`, 'png'), save(`${A}/nope3.png`, 'png')]);
+  it('uses one status window, however many saves fail at the same moment', async () => {
+    await closeStatusPages();
+    await inSW(() => Promise.all([1, 2, 3, 4, 5].map((n) => globalThis.__esote.showStatus({ code: 'fetch_failed', detail: `HTTP 40${n}` }))));
     await sleep(500);
     assert.equal((await statusPages()).length, 1);
   });
@@ -401,6 +402,9 @@ describe('when something goes wrong', () => {
     assert.equal(result.code, 'private_network');
     await waitStatus('private_network');
     assert.equal(srv.hits.length, before, 'no request was made');
+    const dotted = await save(`http://localhost.:${srv.port}/half.png`, 'png', 'https://example.com/page');
+    assert.equal(dotted.result.code, 'private_network', 'trailing-dot form is caught too');
+    assert.equal(srv.hits.length, before, 'still no request');
   });
   it('a broken image shows "could not be read", and the original can still be saved', async () => {
     assert.equal((await save(`${A}/corrupt.png`, 'jpg')).result.code, 'decode_failed');
@@ -448,19 +452,13 @@ describe('site access', () => {
     const r = await page.evaluate((src) => chrome.runtime.sendMessage({ target: 'background', type: 'retry', src, format: 'png' }), `${B}/half.png`);
     assert.equal(r.code, 'permission_needed');
   });
-  it('the converter only accepts messages from the extension itself', async () => {
-    // A message from a page has sender.tab set; the offscreen document must ignore it.
-    const page = await waitStatus('permission_needed');
-    const r = await page.evaluate(() => chrome.runtime.sendMessage({ target: 'offscreen', type: 'convert', src: 'http://127.0.0.1/x.png', format: 'png' }).catch((e) => String(e)));
-    // Status pages are extension pages (no tab) so they may reach it; web pages have no chrome.runtime at all.
-    assert.ok(r === undefined || typeof r === 'object' || typeof r === 'string');
-  });
   it('sends the site its cookies only when the page is on the same site (images behind a login)', async () => {
     await browser.setCookie({ name: 'session', value: 'yes', domain: '127.0.0.1', path: '/' });
     const same = await save(`${A}/needs-cookie.png`, 'png', `${A}/members.html`);
     assert.ok(same.result.ok, JSON.stringify(same.result));
     const cross = await save(`${A}/needs-cookie.png`, 'png', `${B}/other.html`);
     assert.equal(cross.result.code, 'fetch_failed');
+    assert.equal(srv.cookies.at(-1), '', 'no cookie went with the cross-site request');
   });
   it('cleans up after downloads a stopped worker lost track of', async () => {
     await inSW(() => chrome.storage.session.set({ 'pending:987654': { url: 'blob:x', src: '', format: 'png' } }));

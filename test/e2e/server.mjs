@@ -6,6 +6,8 @@ import { createServer } from 'node:http';
 export function startServer(routes) {
   /** @type {string[]} */
   const hits = [];
+  /** @type {string[]} Cookie header of each /needs-cookie.png request */
+  const cookies = [];
   let port = 0;
   const server = createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://x');
@@ -19,6 +21,7 @@ export function startServer(routes) {
       return;
     }
     if (url.pathname === '/needs-cookie.png') {
+      cookies.push(req.headers.cookie ?? '');
       const ok = /(?:^|; )session=yes(?:;|$)/.test(req.headers.cookie ?? '');
       const r = routes.get('/half.png');
       if (!ok || !r) { res.writeHead(403); res.end('no cookie'); return; }
@@ -33,7 +36,7 @@ export function startServer(routes) {
     server.listen(0, '127.0.0.1', () => {
       const addr = server.address();
       port = typeof addr === 'object' && addr ? addr.port : 0;
-      resolve({ server, port, hits, close: () => new Promise((r) => server.close(() => r(undefined))) });
+      resolve({ server, port, hits, cookies, close: () => new Promise((r) => server.close(() => r(undefined))) });
     });
   });
 }

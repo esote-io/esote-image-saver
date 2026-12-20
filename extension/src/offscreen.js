@@ -22,7 +22,7 @@ async function handle(msg) {
     }
     const q = typeof quality === 'number' && quality > 0 && quality <= 1 ? quality : undefined;
     try {
-      const { blob, width, height, sourceType } = await convertImage(src, format, q, credentials);
+      const { blob, width, height, sourceType } = await convertImage(src, format, q, credentials, msg.allowPrivate === true);
       const url = URL.createObjectURL(blob);
       created.add(url);
       return { ok: true, url, size: blob.size, width, height, sourceType };

@@ -112,6 +112,31 @@ export function headerSize(b, type) {
     }
     return null;
   }
+  if (type === 'avif') {
+    // First 'ispe' (image spatial extents) box: 4 bytes version/flags, then width, height.
+    const limit = Math.min(b.length - 16, 64 * 1024);
+    for (let i = 4; i < limit; i++) {
+      if (b[i] === 0x69 && b[i + 1] === 0x73 && b[i + 2] === 0x70 && b[i + 3] === 0x65) return { width: u32be(i + 8), height: u32be(i + 12) };
+    }
+    return null;
+  }
+  if (type === 'ico' && b.length >= 22) {
+    // Largest entry; entries holding a PNG are measured from that PNG's header.
+    const count = u16le(4);
+    let best = { width: 0, height: 0 };
+    for (let k = 0; k < count && 6 + 16 * (k + 1) <= b.length; k++) {
+      const e = 6 + 16 * k;
+      let w = b[e] || 256;
+      let h = b[e + 1] || 256;
+      const off = b[e + 12] | (b[e + 13] << 8) | (b[e + 14] << 16) | (b[e + 15] << 24);
+      if (off > 0 && off + 24 <= b.length && b[off] === 0x89 && b[off + 1] === 0x50) {
+        w = u32be(off + 16);
+        h = u32be(off + 20);
+      }
+      if (w * h > best.width * best.height) best = { width: w, height: h };
+    }
+    return best.width ? best : null;
+  }
   return null;
 }
 
@@ -120,14 +145,27 @@ export function headerSize(b, type) {
  * @param {string} hostname as in URL.hostname
  */
 export function isPrivateHost(hostname) {
-  const h = hostname.toLowerCase().replace(/^\[|\]$/g, '');
-  if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local') || h === '0.0.0.0') return true;
-  const v4 = /^(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(h.replace(/^::ffff:/, ''));
+  // "localhost." with a trailing dot resolves just like "localhost".
+  let h = hostname.toLowerCase().replace(/^\[|\]$/g, '').replace(/\.+$/, '');
+  if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local') || h === '') return true;
+  if (h.includes(':')) {
+    // IPv4 written inside IPv6 (::ffff:7f00:1, ::7f00:1, 64:ff9b::7f00:1): check the IPv4 part.
+    const tail = /^(?:::ffff:|::|64:ff9b::)([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(h);
+    if (tail) {
+      const hi = parseInt(tail[1], 16);
+      const lo = parseInt(tail[2], 16);
+      h = `${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`;
+    } else {
+      const dotted = /^(?:::ffff:|::|64:ff9b::)(\d+\.\d+\.\d+\.\d+)$/.exec(h);
+      if (dotted) h = dotted[1];
+      else return h === '::1' || h === '::' || /^f[cd][0-9a-f]{0,2}:/.test(h) || /^fe[89a-f][0-9a-f]?:/.test(h);
+    }
+  }
+  const v4 = /^(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(h);
   if (v4) {
     const [a, b] = [Number(v4[1]), Number(v4[2])];
     return a === 10 || a === 127 || a === 0 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 169 && b === 254) || (a === 100 && b >= 64 && b <= 127);
   }
-  if (h.includes(':')) return h === '::1' || h === '::' || /^f[cd][0-9a-f]{2}:/.test(h) || /^fe[89ab][0-9a-f]:/.test(h) || /^::ffff:(7f|a|c0a8|a9fe)/.test(h);
   return false;
 }
 
@@ -152,27 +190,40 @@ export function credentialsFor(src, pageUrl) {
 
 /**
  * @param {string} src http(s) or data:image URL
- * @param {{fetch?: typeof fetch, credentials?: RequestCredentials, timeoutMs?: number}} [opts]
+ * @param {{fetch?: typeof fetch, credentials?: RequestCredentials, timeoutMs?: number, allowPrivate?: boolean}} [opts]
  * @returns {Promise<{bytes: Uint8Array, type: SniffedType}>}
  */
 export async function fetchImage(src, opts = {}) {
   const doFetch = opts.fetch ?? fetch;
   const credentials = opts.credentials ?? 'omit';
   const signal = AbortSignal.timeout(opts.timeoutMs ?? FETCH_TIMEOUT_MS);
-  const attempt = (/** @type {RequestCredentials} */ c) => doFetch(src, { credentials: c, redirect: 'follow', cache: 'default', signal });
   /** @type {Response} */
   let response;
   try {
-    try {
-      response = await attempt(credentials);
-    } catch (e) {
-      // A redirect to another site fails CORS when cookies are sent; such CDNs usually
-      // allow anonymous requests, so try once more without cookies.
-      if (credentials === 'omit' || signal.aborted) throw e;
-      response = await attempt('omit');
+    if (credentials === 'include') {
+      // Cookies go only to the image's own address: a redirect is not followed with them.
+      try {
+        response = await doFetch(src, { credentials: 'include', redirect: 'manual', cache: 'default', signal });
+      } catch (e) {
+        if (signal.aborted) throw e;
+        response = /** @type {any} */ ({ type: 'opaqueredirect' });
+      }
+      if (response.type === 'opaqueredirect') {
+        response = await doFetch(src, { credentials: 'omit', redirect: 'follow', cache: 'default', signal });
+      }
+    } else {
+      response = await doFetch(src, { credentials: 'omit', redirect: 'follow', cache: 'default', signal });
     }
   } catch (e) {
     throw new ConvertError('fetch_failed', signal.aborted ? 'timeout' : 'network');
+  }
+  // A public image must not end up, through redirects, on the person's own network.
+  if (!opts.allowPrivate && response.url) {
+    try {
+      if (isPrivateHost(new URL(response.url).hostname)) throw new ConvertError('private_network');
+    } catch (e) {
+      if (e instanceof ConvertError) throw e;
+    }
   }
   if (!response.ok) throw new ConvertError('fetch_failed', `HTTP ${response.status}`);
   let bytes;
