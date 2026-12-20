@@ -1,0 +1,230 @@
+{
+  "extName": {
+    "message": "ESOTE Image Saver: save as PNG, JPG or WebP"
+  },
+  "extShortName": {
+    "message": "Image Saver"
+  },
+  "extDescription": {
+    "message": "Right-click any image to save it as PNG, JPG or WebP. Converts in your browser. Open source, no tracking, no access to your pages."
+  },
+  "actionTitle": {
+    "message": "Image Saver settings"
+  },
+  "menuParent": {
+    "message": "Save image as PNG, JPG or WebP"
+  },
+  "menuFormat": {
+    "message": "$FORMAT$",
+    "placeholders": {
+      "format": {
+        "content": "$1",
+        "example": "PNG"
+      }
+    }
+  },
+  "pageTitleOptions": {
+    "message": "Image Saver settings"
+  },
+  "productName": {
+    "message": "Image Saver"
+  },
+  "welcomeTitle": {
+    "message": "Ready to use"
+  },
+  "welcomeBody": {
+    "message": "Right-click any image and choose Save image as PNG, JPG or WebP, then the format you want."
+  },
+  "welcomeAccess": {
+    "message": "The first time you save an image from a new website, Chrome asks whether Image Saver may read images from that site. Choose Allow to save it. That is the only access it asks for, and you can remove it below at any time."
+  },
+  "howTitle": {
+    "message": "How it works"
+  },
+  "howStep1": {
+    "message": "Right-click an image on any website."
+  },
+  "howStep2": {
+    "message": "Choose Save image as PNG, JPG or WebP, then the format you want."
+  },
+  "howStep3": {
+    "message": "The image is converted inside your browser and saved to your downloads. Hidden details such as camera data and GPS location are removed."
+  },
+  "settingsTitle": {
+    "message": "Settings"
+  },
+  "jpgQualityLabel": {
+    "message": "JPG quality"
+  },
+  "webpQualityLabel": {
+    "message": "WebP quality"
+  },
+  "qualityHelp": {
+    "message": "Higher means sharper images and bigger files. PNG is always lossless."
+  },
+  "qualityValue": {
+    "message": "$VALUE$%",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "92"
+      }
+    }
+  },
+  "askWhereLabel": {
+    "message": "Ask where to save each image"
+  },
+  "askWhereHelp": {
+    "message": "When off, images go straight to your downloads folder."
+  },
+  "saved": {
+    "message": "Saved"
+  },
+  "accessTitle": {
+    "message": "Site access"
+  },
+  "accessIntro": {
+    "message": "Image Saver can only read images from sites you have allowed. It never reads the pages you visit."
+  },
+  "allSitesLabel": {
+    "message": "Allow on all websites"
+  },
+  "allSitesHelp": {
+    "message": "Skips the question for each new site. Chrome will describe this as reading and changing data on all websites, because that is how it names this access. Image Saver only uses it to download the image you right-click."
+  },
+  "allowedSitesTitle": {
+    "message": "Sites you have allowed"
+  },
+  "noSites": {
+    "message": "None yet."
+  },
+  "removeSite": {
+    "message": "Remove $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "images.example.com"
+      }
+    }
+  },
+  "removeLabel": {
+    "message": "Remove"
+  },
+  "privacyTitle": {
+    "message": "Privacy"
+  },
+  "privacyBody": {
+    "message": "Image Saver collects nothing. There are no analytics, no accounts and no servers. The only network request it makes is your browser fetching the image you chose, from the site it is on."
+  },
+  "privacyLink": {
+    "message": "Read the privacy policy"
+  },
+  "sourceLink": {
+    "message": "Read the source code"
+  },
+  "supportLink": {
+    "message": "Report a problem"
+  },
+  "madeBy": {
+    "message": "Made by"
+  },
+  "versionLine": {
+    "message": "Version $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "1.0.0"
+      }
+    }
+  },
+  "pageTitleStatus": {
+    "message": "Image Saver"
+  },
+  "close": {
+    "message": "Close"
+  },
+  "statusPermissionTitle": {
+    "message": "Allow access to save this image"
+  },
+  "statusPermissionBody": {
+    "message": "To convert this image, Image Saver needs to read images from the site it comes from. It reads only the image you chose."
+  },
+  "permissionSiteLine": {
+    "message": "Site: $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "images.example.com"
+      }
+    }
+  },
+  "allowAndSave": {
+    "message": "Allow and save"
+  },
+  "statusSaving": {
+    "message": "Saving…"
+  },
+  "statusSavedTitle": {
+    "message": "Saved"
+  },
+  "statusDeniedBody": {
+    "message": "Access was not allowed, so the image was not saved."
+  },
+  "statusUnsupportedTitle": {
+    "message": "This image can't be saved"
+  },
+  "statusUnsupportedBody": {
+    "message": "This image is created by the page itself (for example on some social sites), so no extension can read it. Try your browser's own Save image as… instead."
+  },
+  "statusFetchFailedTitle": {
+    "message": "The image could not be downloaded"
+  },
+  "statusFetchFailedBody": {
+    "message": "The website refused the request or could not be reached. Some sites only serve images to their own pages."
+  },
+  "statusFetchFailedDetail": {
+    "message": "Details: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1",
+        "example": "HTTP 403"
+      }
+    }
+  },
+  "statusNotImageTitle": {
+    "message": "This is not an image file"
+  },
+  "statusNotImageBody": {
+    "message": "The address points to something that isn't a picture Chrome can read, such as a web page."
+  },
+  "statusTooLargeTitle": {
+    "message": "This image is too large"
+  },
+  "statusTooLargeBody": {
+    "message": "Image Saver converts images up to 100 MB and 134 million pixels, so your browser doesn't run out of memory."
+  },
+  "statusDecodeFailedTitle": {
+    "message": "This image could not be read"
+  },
+  "statusDecodeFailedBody": {
+    "message": "The file may be damaged or use a format Chrome can't open, such as HEIC."
+  },
+  "statusEncodeFailedTitle": {
+    "message": "The image could not be converted"
+  },
+  "statusEncodeFailedBody": {
+    "message": "Chrome could not create this format. Please try another format."
+  },
+  "statusDownloadFailedTitle": {
+    "message": "The file could not be saved"
+  },
+  "statusDownloadFailedBody": {
+    "message": "Chrome's downloads stopped the save. Check that your downloads folder exists and has free space."
+  },
+  "saveOriginal": {
+    "message": "Save the original file instead"
+  },
+  "tryAgain": {
+    "message": "Try again"
+  }
+}

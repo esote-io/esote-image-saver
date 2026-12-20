@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESOTE Image Saver: save any image as PNG, JPG or WebP</title>
+<meta name="description" content="Free Chrome extension. Right-click any image and save it as PNG, JPG or WebP. Converts on your computer. Open source, no tracking, no access to your pages.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="icon-32.png">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="https://esote.io" aria-label="ESOTE home">ESOT<span class="bar-e">E</span></a><span class="product">Image Saver</span></div></header>
+<div class="hero"><div class="wrap">
+  <h1>Save any image as PNG, JPG or WebP.</h1>
+  <p>Right-click, choose the format, done. Converted on your computer, with no tracking and no access to the pages you visit. Free, and the code is open.</p>
+  <a class="btn" id="install" href="https://chromewebstore.google.com/">Add to Chrome, free</a>
+  <a class="btn ghost" href="https://github.com/atmosfree/esote-image-saver">Read the code</a>
+</div></div>
+<main class="wrap">
+  <section>
+    <h2>What it does</h2>
+    <div class="grid">
+      <div><h3>Any image, three formats</h3><p>Reads PNG, JPEG, WebP, GIF, BMP, ICO, AVIF and SVG. Saves PNG, JPG or WebP, with quality you choose.</p></div>
+      <div><h3>Nothing leaves your computer</h3><p>No analytics, no accounts, no servers. The only request is your browser fetching the image you chose.</p></div>
+      <div><h3>Cleaner files</h3><p>Hidden details such as camera data and GPS location are removed, and phone photos are turned the right way up.</p></div>
+      <div><h3>The least access Chrome allows</h3><p>No access to your pages. Chrome asks once per site before an image can be read, and you can take that back at any time.</p></div>
+    </div>
+  </section>
+  <section>
+    <h2>Why we made it</h2>
+    <p>In March 2026 Google removed a popular image converter with over a million users after its new owner added code that hijacked shopping links. Image Saver does the same job in code anyone can check. Every release can be rebuilt from the public source, byte for byte, and we will not sell the extension.</p>
+  </section>
+  <section>
+    <h2>Permissions</h2>
+    <table>
+      <thead><tr><th scope="col">Permission</th><th scope="col">Why</th></tr></thead>
+      <tbody>
+        <tr><td>Context menus</td><td>Adds “Save image as PNG, JPG or WebP” when you right-click an image</td></tr>
+        <tr><td>Downloads</td><td>Saves the converted file</td></tr>
+        <tr><td>Offscreen document</td><td>A hidden extension page where the conversion runs</td></tr>
+        <tr><td>Storage</td><td>Remembers your quality settings</td></tr>
+        <tr><td>Read images from a site (asked per site)</td><td>Lets the extension download the image you chose from that site</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+<footer><div class="wrap"><span>Made by <a href="https://esote.io">ESOTE</a> · contact@esote.io</span><span><a href="privacy.html">Privacy policy</a> · <a href="https://github.com/atmosfree/esote-image-saver">Source code</a></span></div></footer>
+</body>
+</html>

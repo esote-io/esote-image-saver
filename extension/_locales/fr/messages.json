@@ -1,0 +1,230 @@
+{
+  "extName": {
+    "message": "ESOTE Image Saver : enregistrer en PNG, JPG ou WebP"
+  },
+  "extShortName": {
+    "message": "Image Saver"
+  },
+  "extDescription": {
+    "message": "Clic droit sur une image pour l’enregistrer en PNG, JPG ou WebP. Conversion dans le navigateur. Open source, aucun suivi."
+  },
+  "actionTitle": {
+    "message": "Paramètres d’Image Saver"
+  },
+  "menuParent": {
+    "message": "Enregistrer l’image en PNG, JPG ou WebP"
+  },
+  "menuFormat": {
+    "message": "$FORMAT$",
+    "placeholders": {
+      "format": {
+        "content": "$1",
+        "example": "PNG"
+      }
+    }
+  },
+  "pageTitleOptions": {
+    "message": "Paramètres d’Image Saver"
+  },
+  "productName": {
+    "message": "Image Saver"
+  },
+  "welcomeTitle": {
+    "message": "Prêt à l’emploi"
+  },
+  "welcomeBody": {
+    "message": "Faites un clic droit sur une image, choisissez Enregistrer l’image en PNG, JPG ou WebP, puis le format voulu."
+  },
+  "welcomeAccess": {
+    "message": "La première fois que vous enregistrez une image d’un nouveau site, Chrome vous demande si Image Saver peut lire les images de ce site. Choisissez Autoriser pour l’enregistrer. C’est le seul accès demandé, et vous pouvez le retirer ci-dessous à tout moment."
+  },
+  "howTitle": {
+    "message": "Fonctionnement"
+  },
+  "howStep1": {
+    "message": "Faites un clic droit sur une image, sur n’importe quel site."
+  },
+  "howStep2": {
+    "message": "Choisissez Enregistrer l’image en PNG, JPG ou WebP, puis le format voulu."
+  },
+  "howStep3": {
+    "message": "L’image est convertie dans votre navigateur et enregistrée dans vos téléchargements. Les informations cachées, comme les données de l’appareil photo et la position GPS, sont supprimées."
+  },
+  "settingsTitle": {
+    "message": "Paramètres"
+  },
+  "jpgQualityLabel": {
+    "message": "Qualité JPG"
+  },
+  "webpQualityLabel": {
+    "message": "Qualité WebP"
+  },
+  "qualityHelp": {
+    "message": "Plus la valeur est haute, plus l’image est nette et le fichier lourd. Le PNG est toujours sans perte."
+  },
+  "qualityValue": {
+    "message": "$VALUE$ %",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "92"
+      }
+    }
+  },
+  "askWhereLabel": {
+    "message": "Demander où enregistrer chaque image"
+  },
+  "askWhereHelp": {
+    "message": "Désactivé, les images vont directement dans votre dossier de téléchargements."
+  },
+  "saved": {
+    "message": "Enregistré"
+  },
+  "accessTitle": {
+    "message": "Accès aux sites"
+  },
+  "accessIntro": {
+    "message": "Image Saver ne peut lire que les images des sites que vous avez autorisés. Il ne lit jamais les pages que vous visitez."
+  },
+  "allSitesLabel": {
+    "message": "Autoriser sur tous les sites"
+  },
+  "allSitesHelp": {
+    "message": "Évite la question pour chaque nouveau site. Chrome décrit cet accès comme la lecture et la modification des données sur tous les sites, car c’est ainsi qu’il le nomme. Image Saver s’en sert uniquement pour télécharger l’image sur laquelle vous faites un clic droit."
+  },
+  "allowedSitesTitle": {
+    "message": "Sites autorisés"
+  },
+  "noSites": {
+    "message": "Aucun pour l’instant."
+  },
+  "removeSite": {
+    "message": "Retirer $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "images.example.com"
+      }
+    }
+  },
+  "removeLabel": {
+    "message": "Retirer"
+  },
+  "privacyTitle": {
+    "message": "Confidentialité"
+  },
+  "privacyBody": {
+    "message": "Image Saver ne collecte rien. Pas de statistiques, pas de compte, pas de serveur. La seule requête réseau est celle de votre navigateur qui récupère l’image choisie, sur le site où elle se trouve."
+  },
+  "privacyLink": {
+    "message": "Lire la politique de confidentialité"
+  },
+  "sourceLink": {
+    "message": "Lire le code source"
+  },
+  "supportLink": {
+    "message": "Signaler un problème"
+  },
+  "madeBy": {
+    "message": "Conçu par"
+  },
+  "versionLine": {
+    "message": "Version $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "1.0.0"
+      }
+    }
+  },
+  "pageTitleStatus": {
+    "message": "Image Saver"
+  },
+  "close": {
+    "message": "Fermer"
+  },
+  "statusPermissionTitle": {
+    "message": "Autoriser l’accès pour enregistrer cette image"
+  },
+  "statusPermissionBody": {
+    "message": "Pour convertir cette image, Image Saver doit lire les images du site d’où elle provient. Il ne lit que l’image choisie."
+  },
+  "permissionSiteLine": {
+    "message": "Site : $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "images.example.com"
+      }
+    }
+  },
+  "allowAndSave": {
+    "message": "Autoriser et enregistrer"
+  },
+  "statusSaving": {
+    "message": "Enregistrement…"
+  },
+  "statusSavedTitle": {
+    "message": "Enregistré"
+  },
+  "statusDeniedBody": {
+    "message": "L’accès n’a pas été autorisé, l’image n’a donc pas été enregistrée."
+  },
+  "statusUnsupportedTitle": {
+    "message": "Cette image ne peut pas être enregistrée"
+  },
+  "statusUnsupportedBody": {
+    "message": "Cette image est créée par la page elle-même (par exemple sur certains réseaux sociaux) : aucune extension ne peut la lire. Utilisez plutôt la commande Enregistrer l’image sous… de votre navigateur."
+  },
+  "statusFetchFailedTitle": {
+    "message": "Impossible de télécharger l’image"
+  },
+  "statusFetchFailedBody": {
+    "message": "Le site a refusé la demande ou est injoignable. Certains sites ne servent leurs images qu’à leurs propres pages."
+  },
+  "statusFetchFailedDetail": {
+    "message": "Détails : $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1",
+        "example": "HTTP 403"
+      }
+    }
+  },
+  "statusNotImageTitle": {
+    "message": "Ce n’est pas un fichier image"
+  },
+  "statusNotImageBody": {
+    "message": "L’adresse mène à un contenu que Chrome ne sait pas lire comme une image, par exemple une page web."
+  },
+  "statusTooLargeTitle": {
+    "message": "Cette image est trop grande"
+  },
+  "statusTooLargeBody": {
+    "message": "Image Saver convertit les images jusqu’à 100 Mo et 134 millions de pixels, pour que votre navigateur ne manque pas de mémoire."
+  },
+  "statusDecodeFailedTitle": {
+    "message": "Impossible de lire cette image"
+  },
+  "statusDecodeFailedBody": {
+    "message": "Le fichier est peut-être endommagé ou dans un format que Chrome ne sait pas ouvrir, comme le HEIC."
+  },
+  "statusEncodeFailedTitle": {
+    "message": "Impossible de convertir l’image"
+  },
+  "statusEncodeFailedBody": {
+    "message": "Chrome n’a pas pu créer ce format. Essayez un autre format."
+  },
+  "statusDownloadFailedTitle": {
+    "message": "Impossible d’enregistrer le fichier"
+  },
+  "statusDownloadFailedBody": {
+    "message": "Les téléchargements de Chrome ont bloqué l’enregistrement. Vérifiez que votre dossier de téléchargements existe et dispose d’espace libre."
+  },
+  "saveOriginal": {
+    "message": "Enregistrer plutôt le fichier d’origine"
+  },
+  "tryAgain": {
+    "message": "Réessayer"
+  }
+}

@@ -1,0 +1,230 @@
+{
+  "extName": {
+    "message": "ESOTE Image Saver: guardar como PNG, JPG o WebP"
+  },
+  "extShortName": {
+    "message": "Image Saver"
+  },
+  "extDescription": {
+    "message": "Haz clic derecho en una imagen para guardarla como PNG, JPG o WebP. Conversión en el navegador. Código abierto, sin rastreo."
+  },
+  "actionTitle": {
+    "message": "Ajustes de Image Saver"
+  },
+  "menuParent": {
+    "message": "Guardar imagen como PNG, JPG o WebP"
+  },
+  "menuFormat": {
+    "message": "$FORMAT$",
+    "placeholders": {
+      "format": {
+        "content": "$1",
+        "example": "PNG"
+      }
+    }
+  },
+  "pageTitleOptions": {
+    "message": "Ajustes de Image Saver"
+  },
+  "productName": {
+    "message": "Image Saver"
+  },
+  "welcomeTitle": {
+    "message": "Listo para usar"
+  },
+  "welcomeBody": {
+    "message": "Haz clic derecho en una imagen, elige Guardar imagen como PNG, JPG o WebP y luego el formato que quieras."
+  },
+  "welcomeAccess": {
+    "message": "La primera vez que guardes una imagen de un sitio nuevo, Chrome te preguntará si Image Saver puede leer imágenes de ese sitio. Elige Permitir para guardarla. Es el único acceso que pide, y puedes quitarlo abajo cuando quieras."
+  },
+  "howTitle": {
+    "message": "Cómo funciona"
+  },
+  "howStep1": {
+    "message": "Haz clic derecho en una imagen de cualquier sitio web."
+  },
+  "howStep2": {
+    "message": "Elige Guardar imagen como PNG, JPG o WebP y luego el formato que quieras."
+  },
+  "howStep3": {
+    "message": "La imagen se convierte dentro de tu navegador y se guarda en tus descargas. Se eliminan datos ocultos como la información de la cámara y la ubicación GPS."
+  },
+  "settingsTitle": {
+    "message": "Ajustes"
+  },
+  "jpgQualityLabel": {
+    "message": "Calidad JPG"
+  },
+  "webpQualityLabel": {
+    "message": "Calidad WebP"
+  },
+  "qualityHelp": {
+    "message": "Más alto significa imágenes más nítidas y archivos más grandes. PNG siempre es sin pérdida."
+  },
+  "qualityValue": {
+    "message": "$VALUE$ %",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "92"
+      }
+    }
+  },
+  "askWhereLabel": {
+    "message": "Preguntar dónde guardar cada imagen"
+  },
+  "askWhereHelp": {
+    "message": "Si está desactivado, las imágenes van directamente a tu carpeta de descargas."
+  },
+  "saved": {
+    "message": "Guardado"
+  },
+  "accessTitle": {
+    "message": "Acceso a sitios"
+  },
+  "accessIntro": {
+    "message": "Image Saver solo puede leer imágenes de los sitios que hayas permitido. Nunca lee las páginas que visitas."
+  },
+  "allSitesLabel": {
+    "message": "Permitir en todos los sitios"
+  },
+  "allSitesHelp": {
+    "message": "Evita la pregunta en cada sitio nuevo. Chrome lo describe como leer y cambiar datos en todos los sitios web, porque así llama a este acceso. Image Saver solo lo usa para descargar la imagen en la que haces clic derecho."
+  },
+  "allowedSitesTitle": {
+    "message": "Sitios permitidos"
+  },
+  "noSites": {
+    "message": "Ninguno todavía."
+  },
+  "removeSite": {
+    "message": "Quitar $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "images.example.com"
+      }
+    }
+  },
+  "removeLabel": {
+    "message": "Quitar"
+  },
+  "privacyTitle": {
+    "message": "Privacidad"
+  },
+  "privacyBody": {
+    "message": "Image Saver no recopila nada. Sin estadísticas, sin cuentas y sin servidores. La única petición de red es la de tu navegador al obtener la imagen elegida del sitio donde está."
+  },
+  "privacyLink": {
+    "message": "Leer la política de privacidad"
+  },
+  "sourceLink": {
+    "message": "Ver el código fuente"
+  },
+  "supportLink": {
+    "message": "Informar de un problema"
+  },
+  "madeBy": {
+    "message": "Creado por"
+  },
+  "versionLine": {
+    "message": "Versión $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "1.0.0"
+      }
+    }
+  },
+  "pageTitleStatus": {
+    "message": "Image Saver"
+  },
+  "close": {
+    "message": "Cerrar"
+  },
+  "statusPermissionTitle": {
+    "message": "Permite el acceso para guardar esta imagen"
+  },
+  "statusPermissionBody": {
+    "message": "Para convertir esta imagen, Image Saver necesita leer imágenes del sitio de donde procede. Solo lee la imagen elegida."
+  },
+  "permissionSiteLine": {
+    "message": "Sitio: $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "images.example.com"
+      }
+    }
+  },
+  "allowAndSave": {
+    "message": "Permitir y guardar"
+  },
+  "statusSaving": {
+    "message": "Guardando…"
+  },
+  "statusSavedTitle": {
+    "message": "Guardado"
+  },
+  "statusDeniedBody": {
+    "message": "No se permitió el acceso, así que la imagen no se guardó."
+  },
+  "statusUnsupportedTitle": {
+    "message": "Esta imagen no se puede guardar"
+  },
+  "statusUnsupportedBody": {
+    "message": "Esta imagen la crea la propia página (por ejemplo, en algunas redes sociales), así que ninguna extensión puede leerla. Usa la opción Guardar imagen como… de tu navegador."
+  },
+  "statusFetchFailedTitle": {
+    "message": "No se pudo descargar la imagen"
+  },
+  "statusFetchFailedBody": {
+    "message": "El sitio rechazó la petición o no está disponible. Algunos sitios solo sirven imágenes a sus propias páginas."
+  },
+  "statusFetchFailedDetail": {
+    "message": "Detalles: $DETAIL$",
+    "placeholders": {
+      "detail": {
+        "content": "$1",
+        "example": "HTTP 403"
+      }
+    }
+  },
+  "statusNotImageTitle": {
+    "message": "No es un archivo de imagen"
+  },
+  "statusNotImageBody": {
+    "message": "La dirección lleva a algo que Chrome no puede leer como imagen, por ejemplo una página web."
+  },
+  "statusTooLargeTitle": {
+    "message": "Esta imagen es demasiado grande"
+  },
+  "statusTooLargeBody": {
+    "message": "Image Saver convierte imágenes de hasta 100 MB y 134 millones de píxeles, para que tu navegador no se quede sin memoria."
+  },
+  "statusDecodeFailedTitle": {
+    "message": "No se pudo leer esta imagen"
+  },
+  "statusDecodeFailedBody": {
+    "message": "Puede que el archivo esté dañado o use un formato que Chrome no abre, como HEIC."
+  },
+  "statusEncodeFailedTitle": {
+    "message": "No se pudo convertir la imagen"
+  },
+  "statusEncodeFailedBody": {
+    "message": "Chrome no pudo crear este formato. Prueba con otro formato."
+  },
+  "statusDownloadFailedTitle": {
+    "message": "No se pudo guardar el archivo"
+  },
+  "statusDownloadFailedBody": {
+    "message": "Las descargas de Chrome detuvieron el guardado. Comprueba que tu carpeta de descargas existe y tiene espacio libre."
+  },
+  "saveOriginal": {
+    "message": "Guardar el archivo original"
+  },
+  "tryAgain": {
+    "message": "Reintentar"
+  }
+}

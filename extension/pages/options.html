@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="pageTitleOptions">Image Saver settings</title>
+<link rel="icon" href="../icons/icon-32.png">
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="options.css">
+<script type="module" src="options.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" id="brand-link" href="https://esote.io" aria-label="ESOTE">ESOT<span class="bar-e">E</span></a>
+    <span class="product" data-i18n="productName">Image Saver</span>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <h1 class="visually-hidden" data-i18n="pageTitleOptions">Image Saver settings</h1>
+
+  <section class="welcome" id="welcome" hidden aria-labelledby="welcome-title">
+    <h2 id="welcome-title" data-i18n="welcomeTitle">Ready to use</h2>
+    <p data-i18n="welcomeBody"></p>
+    <p class="muted" data-i18n="welcomeAccess"></p>
+  </section>
+
+  <section aria-labelledby="how-title">
+    <h2 id="how-title" data-i18n="howTitle">How it works</h2>
+    <ol class="steps">
+      <li data-i18n="howStep1"></li>
+      <li data-i18n="howStep2"></li>
+      <li data-i18n="howStep3"></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="settings-title">
+    <div class="section-head">
+      <h2 id="settings-title" data-i18n="settingsTitle">Settings</h2>
+      <span class="saved" id="saved" role="status" aria-live="polite"></span>
+    </div>
+    <div class="field">
+      <label for="jpgQuality" data-i18n="jpgQualityLabel">JPG quality</label>
+      <div class="range-row">
+        <input type="range" id="jpgQuality" min="50" max="100" step="1" aria-describedby="quality-help">
+        <output id="jpgQualityOut" for="jpgQuality"></output>
+      </div>
+    </div>
+    <div class="field">
+      <label for="webpQuality" data-i18n="webpQualityLabel">WebP quality</label>
+      <div class="range-row">
+        <input type="range" id="webpQuality" min="50" max="100" step="1" aria-describedby="quality-help">
+        <output id="webpQualityOut" for="webpQuality"></output>
+      </div>
+    </div>
+    <p class="help muted" id="quality-help" data-i18n="qualityHelp"></p>
+    <div class="field check">
+      <input type="checkbox" id="askWhereToSave" aria-describedby="ask-help">
+      <div>
+        <label for="askWhereToSave" data-i18n="askWhereLabel">Ask where to save each image</label>
+        <p class="help muted" id="ask-help" data-i18n="askWhereHelp"></p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="access-title">
+    <h2 id="access-title" data-i18n="accessTitle">Site access</h2>
+    <p data-i18n="accessIntro"></p>
+    <div class="field check">
+      <input type="checkbox" id="allSites" aria-describedby="all-help">
+      <div>
+        <label for="allSites" data-i18n="allSitesLabel">Allow on all websites</label>
+        <p class="help muted" id="all-help" data-i18n="allSitesHelp"></p>
+      </div>
+    </div>
+    <h3 id="sites-title" data-i18n="allowedSitesTitle">Sites you have allowed</h3>
+    <ul class="sites" id="sites" aria-labelledby="sites-title"></ul>
+    <p class="muted" id="no-sites" data-i18n="noSites" hidden>None yet.</p>
+  </section>
+
+  <section aria-labelledby="privacy-title">
+    <h2 id="privacy-title" data-i18n="privacyTitle">Privacy</h2>
+    <p data-i18n="privacyBody"></p>
+    <ul class="links">
+      <li><a id="privacy-link" href="#" data-i18n="privacyLink">Read the privacy policy</a></li>
+      <li><a id="source-link" href="#" data-i18n="sourceLink">Read the source code</a></li>
+      <li><a id="support-link" href="#" data-i18n="supportLink">Report a problem</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap foot muted">
+  <span><span data-i18n="madeBy">Made by</span> <a id="made-by" href="https://esote.io">ESOTE</a></span>
+  <span id="version"></span>
+</footer>
+</body>
+</html>

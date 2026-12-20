@@ -1,0 +1,31 @@
+.wrap { max-width: 720px; margin: 0 auto; padding: 0 24px; }
+.top { border-bottom: 1px solid var(--line); }
+.top-inner { display: flex; align-items: center; gap: 14px; padding-top: 16px; padding-bottom: 16px; }
+.top .brand { font-size: 20px; color: var(--ink); }
+.product { font-size: 15px; color: var(--muted); border-left: 1px solid var(--line); padding-left: 14px; }
+main section { padding: 28px 0; border-bottom: 1px solid var(--line); }
+main section:last-child { border-bottom: 0; }
+h2 { font-size: 20px; font-weight: 600; margin-bottom: 12px; }
+h3 { font-size: 16px; font-weight: 600; margin: 20px 0 8px; }
+p { margin: 0 0 10px; max-width: 62ch; }
+.welcome { background: var(--soft); border-left: 0; padding: 20px 24px !important; margin-top: 24px; border: 1px solid var(--line) !important; }
+.steps { margin: 0; padding-left: 22px; display: grid; gap: 6px; max-width: 62ch; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.saved { font-size: 14px; color: var(--ok); min-height: 1.5em; }
+.field { margin: 14px 0; }
+.field > label { display: block; font-weight: 500; margin-bottom: 4px; }
+.range-row { display: flex; align-items: center; gap: 14px; }
+.range-row input[type="range"] { flex: 1; min-height: 44px; accent-color: var(--accent); max-width: 420px; }
+output { font-variant-numeric: tabular-nums; min-width: 4.5ch; font-weight: 500; }
+.check { display: flex; gap: 12px; align-items: flex-start; }
+.check input[type="checkbox"] { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+.check label { font-weight: 500; }
+.help { font-size: 14px; margin: 2px 0 0; }
+.sites { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sites li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0 6px 12px; border: 1px solid var(--line); }
+.sites .host { overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; }
+.sites .btn { min-height: 40px; margin-right: 6px; }
+.links { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.links a { display: inline-block; padding: 10px 0; }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-top: 20px; padding-bottom: 32px; border-top: 1px solid var(--line); font-size: 14px; }
+.foot a { display: inline-block; padding: 10px 0; }
