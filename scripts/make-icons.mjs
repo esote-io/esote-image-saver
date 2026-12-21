@@ -43,7 +43,7 @@ try {
   await page.setViewport({ width: 440, height: 280, deviceScaleFactor: 1 });
   await page.setContent(`<html><body style="margin:0;width:440px;height:280px;background:#13294B;display:flex;align-items:center;gap:24px;padding:0 36px;box-sizing:border-box;font-family:system-ui,sans-serif;color:#fff">
     ${full(0).replace('<svg ', '<svg width="120" height="120" ')}
-    <div><div style="font-size:15px;letter-spacing:.12em;font-weight:600">ESOT<span style="position:relative;display:inline-block">E<span style="position:absolute;left:1px;right:2px;top:-4px;height:2px;background:#FB923C"></span></span></div>
+    <div><div style="font-size:15px;letter-spacing:.12em;font-weight:600">ESOT<span style="position:relative;display:inline-block">E<span style="position:absolute;left:.18em;width:.36em;top:-.06em;height:.14em;background:#E8590C;transform:rotate(-35deg);transform-origin:left bottom"></span></span></div>
     <div style="font-size:30px;font-weight:600;line-height:1.1;margin-top:6px">Image Saver</div>
     <div style="font-size:16px;margin-top:10px;color:#D3DBE8">Save any image as<br>PNG, JPG or WebP</div></div></body></html>`);
   await writeFile(new URL('../store/promo-440x280.png', import.meta.url), await page.screenshot({ clip: { x: 0, y: 0, width: 440, height: 280 } }));
