@@ -6,7 +6,9 @@
 <title data-i18n="pageTitleOptions">Image Saver settings</title>
 <link rel="icon" href="../icons/icon-32.png">
 <link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="scene.css">
 <link rel="stylesheet" href="options.css">
+<script type="module" src="scene.js"></script>
 <script type="module" src="options.js"></script>
 </head>
 <body>
@@ -17,15 +19,21 @@
   </div>
 </header>
 
-<main class="wrap" id="main">
-  <h1 class="visually-hidden" data-i18n="pageTitleOptions">Image Saver settings</h1>
-
-  <section class="welcome" id="welcome" hidden aria-labelledby="welcome-title">
-    <h2 id="welcome-title" data-i18n="welcomeTitle">Ready to use</h2>
-    <p data-i18n="welcomeBody"></p>
-    <p class="muted" data-i18n="welcomeAccess"></p>
-  </section>
-
+<main id="main">
+<div class="hero">
+  <div class="wrap hero-top">
+    <div>
+      <h1 data-i18n="pageTitleOptions">Image Saver settings</h1>
+      <section class="welcome" id="welcome" hidden aria-labelledby="welcome-title">
+        <h2 id="welcome-title" data-i18n="welcomeTitle">Ready to use</h2>
+        <p data-i18n="welcomeBody"></p>
+        <p data-i18n="welcomeAccess"></p>
+      </section>
+    </div>
+    <div class="scene-host"></div>
+  </div>
+</div>
+<div class="wrap">
   <section aria-labelledby="how-title">
     <h2 id="how-title" data-i18n="howTitle">How it works</h2>
     <ol class="steps">
@@ -88,6 +96,7 @@
       <li><a id="support-link" href="#" data-i18n="supportLink">Report a problem</a></li>
     </ul>
   </section>
+</div>
 </main>
 
 <footer class="wrap foot muted">
