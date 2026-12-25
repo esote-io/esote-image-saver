@@ -1,4 +1,4 @@
-/* ESOTE look: ink on white, one orange accent, square corners. System fonts only (no remote fonts). */
+/* ESOTE look: ink on white, navy tops, one orange accent. System fonts only (no remote fonts). */
 :root {
   --ink: #16181a;
   --muted: #4f545b;
@@ -39,6 +39,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 .bar-e { position: relative; display: inline-block; }
 .bar-e::before { content: ""; position: absolute; left: .18em; width: .36em; top: -.06em; height: .14em; background: #E8590C; transform: rotate(-35deg); transform-origin: left bottom; }
 .btn {
+  border-radius: 6px;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 44px; padding: 0 18px; font: inherit; font-weight: 500; cursor: pointer;
   border: 1px solid var(--ink); background: var(--paper); color: var(--ink);

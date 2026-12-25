@@ -1,0 +1,87 @@
+/* Made by `npm run ui` in esote-site (folder ui/). Change it there, not here. */
+/* 3D scenes, drawn with CSS alone. See scenes.mjs for the shapes. */
+.scene { container-type: inline-size; width: 100%; aspect-ratio: 30 / 22; }
+.scene i, .scene b, .scene s { display: block; font-style: normal; text-decoration: none; font-weight: 700; }
+.stage3 { position: relative; width: 100%; height: 100%; font-size: calc(100cqi / 30); perspective: 70em; }
+.rig3 { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(calc(-16deg + var(--tilt-x, 0) * 1deg)) rotateY(calc(-26deg + var(--tilt-y, 0) * 1deg)); }
+.b3, .p3 { position: absolute; transform-style: preserve-3d; }
+.b3 { background: var(--front); }
+.b3 > i { position: absolute; }
+.b3 > :nth-child(1) { left: 100%; top: 0; width: var(--d); height: 100%; transform-origin: 0 50%; transform: rotateY(90deg); background: var(--side); }
+.b3 > :nth-child(2) { right: 100%; top: 0; width: var(--d); height: 100%; transform-origin: 100% 50%; transform: rotateY(-90deg); background: var(--side); }
+.b3 > :nth-child(3) { bottom: 100%; left: 0; width: 100%; height: var(--d); transform-origin: 50% 100%; transform: rotateX(90deg); background: var(--top); }
+.b3 > :nth-child(4) { top: 100%; left: 0; width: 100%; height: var(--d); transform-origin: 50% 0; transform: rotateX(-90deg); background: var(--side); }
+.p3 > i { position: absolute; inset: 0; border-radius: inherit; background: var(--side); transform: translateZ(-0.12em); }
+.p3 > i:nth-child(2) { transform: translateZ(-0.24em); }
+.p3 > i:nth-child(3) { transform: translateZ(-0.36em); }
+.p3 > i:nth-child(4) { transform: translateZ(-0.48em); }
+.p3 > i:nth-child(5) { transform: translateZ(-0.6em); }
+.p3 > i:nth-child(6) { transform: translateZ(-0.72em); }
+.p3 > b { position: absolute; inset: 0; border-radius: inherit; background: var(--front); color: var(--on); display: grid; place-items: center; overflow: hidden; }
+.p3 svg { width: 68%; height: auto; display: block; }
+.orange { --front: #e8590c; --side: #a93c06; --top: #ff8a4a; --on: #fff; }
+.white { --front: #fff; --side: #aebdd4; --top: #e3eaf5; --on: #13294b; }
+.pale { --front: #c9d6ea; --side: #8ba0c1; --top: #e0e8f4; --on: #13294b; }
+.blue { --front: #3b62a3; --side: #24437a; --top: #5a83c8; --on: #fff; }
+.night { --front: #0b1526; --side: #3a4c6b; --top: #3a4c6b; --on: #fff; }
+.coin { --front: #ff8a4a; --side: #c24a08; --on: #a93c06; }
+
+/* What is printed on the shapes */
+.ln { width: 74%; height: 80%; background:
+  linear-gradient(#13294b 0 0) 0 0 / 52% 7% no-repeat, linear-gradient(#aebdd4 0 0) 0 21% / 100% 3.5% no-repeat, linear-gradient(#aebdd4 0 0) 0 34% / 86% 3.5% no-repeat,
+  linear-gradient(#aebdd4 0 0) 0 47% / 94% 3.5% no-repeat, linear-gradient(#aebdd4 0 0) 0 60% / 70% 3.5% no-repeat, linear-gradient(#e8590c 0 0) 100% 100% / 44% 9% no-repeat; }
+.rim { width: 66%; height: 66%; border: 0.22em solid currentColor; border-radius: 50%; }
+.scr { width: 88%; height: 93%; border-radius: 0.8em; background: #13294b; display: grid !important; place-items: center; align-content: space-evenly; }
+.btn3 { width: 72%; height: 1.9em; border-radius: 0.4em; background: #e8590c; }
+.ring { border: 0.75em solid #5a83c8; }
+.ring > i { inset: -0.75em; border: 0.75em solid #24437a; background: none; }
+.ring > b { display: none; }
+.wave { border-color: #e8590c; }
+.wave > i { border-color: #a93c06; }
+.pic { width: 100%; height: 100%; display: grid !important; place-items: center; }
+.chat { width: 70%; height: 38%; background: linear-gradient(#fff 0 0) 0 0 / 100% 24% no-repeat, linear-gradient(#fff 0 0) 0 100% / 62% 24% no-repeat; }
+.row3 { width: 84%; height: 1.5em; background: linear-gradient(currentColor 0 0) 0 0 / 46% 34% no-repeat, linear-gradient(currentColor 0 0) 0 100% / 88% 22% no-repeat; opacity: 0.75; }
+.word { font-size: 1.5em; line-height: 1; }
+.lens { border: 0.9em solid #fff; }
+.lens > i { inset: -0.9em; border: 0.9em solid #aebdd4; background: none; }
+.lens > b { background: rgba(255, 255, 255, 0.18); overflow: visible; }
+.grip { position: absolute; left: 92%; top: 98%; width: 4.6em; height: 1.5em; border-radius: 0.5em; background: #fff; box-shadow: 0 0.35em 0 #aebdd4; transform-origin: 0 50%; rotate: 45deg; }
+
+/* Movement: everything arrives once, within five seconds, and then only follows the pointer. */
+@media (prefers-reduced-motion: no-preference) {
+  .rig3 { transition: transform 0.35s ease-out; }
+  .b3, .p3 { animation: 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.1) var(--delay, 0s) backwards; }
+  .fall { animation-name: s3-drop; }
+  .reach { animation-name: s3-grow; transform-origin: 0 50%; }
+  .rise { animation-name: s3-rise; transform-origin: 50% 100%; }
+  .pop { animation-name: s3-pop; }
+  .lift { animation-name: s3-lift; animation-duration: 0.9s; }
+  .scan { animation-name: s3-scan; animation-duration: 1.9s; animation-timing-function: ease-in-out; }
+  .through { animation-name: s3-through; animation-duration: 1.5s; animation-timing-function: ease-in-out; }
+  .answer { animation-name: s3-answer; animation-duration: 1.8s; }
+  .look { animation-name: s3-look; animation-duration: 1.7s; animation-timing-function: ease-in-out; }
+  .spin { animation-name: s3-spin; animation-duration: 1.3s; transform-origin: 50% 50% -5em; }
+  .shake { animation-name: s3-shake; animation-duration: 0.9s; animation-iteration-count: 2; }
+  .p3.wave { animation-name: s3-wave; animation-duration: 1.4s; animation-iteration-count: 2; animation-timing-function: ease-out; }
+  @keyframes s3-drop { from { translate: 0 -12em 8em; scale: 0; } }
+  @keyframes s3-grow { from { scale: 0 1; } }
+  @keyframes s3-rise { from { scale: 1 0; } }
+  @keyframes s3-pop { from { scale: 0; rotate: y -180deg; } 60% { scale: 1.15; } }
+  @keyframes s3-lift { from { translate: 0 9em 0; scale: 0.8; } }
+  @keyframes s3-scan { from { translate: 0 -14em 0; } }
+  @keyframes s3-through { from { translate: -14em 0 0; scale: 0.7; } }
+  @keyframes s3-answer { 0% { translate: 0 0 -3em; scale: 0; } 40%, 70% { translate: 0 0 -3em; scale: 1; } 85% { translate: 0 0 2em; } }
+  @keyframes s3-look { 0% { translate: -9em -7em 6em; } 50% { translate: -7em 1em 2em; } }
+  @keyframes s3-spin { from { rotate: y -270deg; scale: 0.4; } }
+  @keyframes s3-shake { 0%, 50%, 100% { rotate: z 0deg; } 8%, 24%, 40% { rotate: z -7deg; } 16%, 32%, 46% { rotate: z 7deg; } }
+  @keyframes s3-wave { from { scale: 0.4; } to { scale: 1.75; } }
+  .scene.rest * { animation: none !important; }
+}
+@media print { .scene { display: none; } }
+
+.sc-saver .o0 { left:6em; top:10em; width:17.5em; height:7.2em; transform:translateZ(-5em) rotateZ(-35deg); --d:2.2em; }
+.sc-saver .o1 { left:10.2em; top:6em; width:10em; height:10em; transform:translateZ(5em); --d:10em; }
+.sc-saver .o2 { left:10.2em; top:6em; width:10em; height:10em; transform:translateZ(5.6em); border-radius:.8em; --delay:1.1s; }
+.sc-saver .o3 { left:4em; top:3.4em; width:6em; height:3em; transform:translateZ(7em); border-radius:.6em; --delay:1.4s; }
+.sc-saver .o4 { left:20.6em; top:4.8em; width:6em; height:3em; transform:translateZ(6em); border-radius:.6em; --delay:1.55s; }
+.sc-saver .o5 { left:19.4em; top:15.2em; width:6em; height:3em; transform:translateZ(8em); border-radius:.6em; --delay:1.7s; }
