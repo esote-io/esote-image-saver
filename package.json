@@ -2,7 +2,7 @@
   "name": "esote-image-saver",
   "version": "1.0.0",
   "private": true,
-  "description": "Chrome extension: right-click any image and save it as PNG, JPG or WebP. No data collection, fewest permissions.",
+  "description": "Chrome extension: right-click an image and save it as PNG, JPG or WebP. No data collection, fewest permissions.",
   "license": "MIT",
   "type": "module",
   "scripts": {

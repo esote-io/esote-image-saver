@@ -37,6 +37,8 @@ describe('sniffImageType', () => {
     expect(sniffImageType(text('<!-- never closed <svg>'))).toBe('unknown');
     expect(sniffImageType(text('<?xml version="1.0"?><html><svg>'))).toBe('unknown');
     expect(sniffImageType(text('<svgfoo>'))).toBe('unknown');
+    expect(sniffImageType(text('<?xml version="1.0"?>\n<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "x" [\n<!ENTITY ns_svg "http://www.w3.org/2000/svg">\n<!ENTITY ns_x "y">\n]>\n<svg>'))).toBe('svg');
+    expect(sniffImageType(text('<!DOCTYPE svg [ <!ENTITY a "b"> <svg>'))).toBe('unknown');
   });
   it('does not mistake HTML, JSON or text for images', () => {
     expect(sniffImageType(text('<!doctype html><html><body><svg></svg>'))).toBe('unknown');

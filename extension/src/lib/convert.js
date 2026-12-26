@@ -38,7 +38,13 @@ export function sniffImageType(b) {
     let end = -1;
     if (head.startsWith('<?xml', i)) end = head.indexOf('?>', i) + 2;
     else if (head.startsWith('<!--', i)) end = head.indexOf('-->', i + 4) + 3;
-    else if (head.slice(i, i + 9).toUpperCase() === '<!DOCTYPE') end = head.indexOf('>', i) + 1;
+    else if (head.slice(i, i + 9).toUpperCase() === '<!DOCTYPE') {
+      // A DOCTYPE may hold an internal subset in square brackets (older Illustrator files): skip to "]>".
+      const gt = head.indexOf('>', i);
+      const bracket = head.indexOf('[', i);
+      end = bracket !== -1 && (gt === -1 || bracket < gt) ? head.indexOf(']', bracket) + 1 : gt + 1;
+      if (end > i && head[end - 1] === ']') { const close = head.indexOf('>', end); end = close === -1 ? -1 : close + 1; }
+    }
     else break;
     if (end <= i) return 'unknown';
     i = end;
