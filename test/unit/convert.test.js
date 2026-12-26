@@ -32,6 +32,11 @@ describe('sniffImageType', () => {
     expect(sniffImageType(text('<svg xmlns="http://www.w3.org/2000/svg"/>'))).toBe('svg');
     expect(sniffImageType(text('\uFEFF<?xml version="1.0"?>\n<!-- made by x -->\n<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "x">\n<svg>'))).toBe('svg');
     expect(sniffImageType(text('  \n<svg\nwidth="1">'))).toBe('svg');
+    // A long licence comment before the root element (audit finding: over 2 KB used to fail).
+    expect(sniffImageType(text(`<?xml version="1.0"?><!-- ${'licence '.repeat(1000)} --><svg>`))).toBe('svg');
+    expect(sniffImageType(text('<!-- never closed <svg>'))).toBe('unknown');
+    expect(sniffImageType(text('<?xml version="1.0"?><html><svg>'))).toBe('unknown');
+    expect(sniffImageType(text('<svgfoo>'))).toBe('unknown');
   });
   it('does not mistake HTML, JSON or text for images', () => {
     expect(sniffImageType(text('<!doctype html><html><body><svg></svg>'))).toBe('unknown');

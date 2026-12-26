@@ -192,7 +192,7 @@
     "message": "Cette image ne peut pas être enregistrée"
   },
   "statusUnsupportedBody": {
-    "message": "Cette image est créée par la page elle-même (par exemple sur certains réseaux sociaux) : aucune extension ne peut la lire. Utilisez plutôt la commande Enregistrer l’image sous… de votre navigateur."
+    "message": "Cette image n’existe qu’à l’intérieur de la page (par exemple sur certains réseaux sociaux) : Image Saver ne peut pas la récupérer. Utilisez plutôt la commande Enregistrer l’image sous… de votre navigateur."
   },
   "statusFetchFailedTitle": {
     "message": "Impossible de télécharger l’image"

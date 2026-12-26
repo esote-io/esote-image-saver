@@ -5,13 +5,13 @@ Everything to paste into the Developer Dashboard. Upload `dist/esote-image-saver
 ## Store listing tab
 
 **Name (from manifest):** ESOTE Image Saver: save as PNG, JPG or WebP
-**Summary (from manifest):** Right-click any image to save it as PNG, JPG or WebP. Converts in your browser. Open source, no tracking, never reads your pages.
+**Summary (from manifest):** Right-click an image to save it as PNG, JPG or WebP. Converts in your browser. Open source, no tracking, never reads your pages.
 **Category:** Tools
 **Language:** English (French, German and Spanish come from the package)
 
 **Description:**
 
-Save any image on the web as PNG, JPG or WebP with one right-click.
+Save most images on the web as PNG, JPG or WebP with one right-click.
 
 Right-click an image, choose "Save image as PNG, JPG or WebP", pick the format, and the converted file lands in your downloads folder.
 
@@ -23,6 +23,12 @@ What it does
 • Removes hidden details such as camera data and GPS location from the saved copy
 • Never overwrites a file you already have
 • Optional: ask where to save each image
+
+What it can't save
+• Images that exist only inside the page (blob: images, used by some social sites)
+• Images whose server refuses requests that don't come from its own page
+• TIFF files (Chrome can't display them either)
+When an image can't be converted, the help window offers to save the original file instead, where possible.
 
 Private by design
 • Converts on your computer. Nothing is uploaded.

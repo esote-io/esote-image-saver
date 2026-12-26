@@ -30,7 +30,7 @@ try {
 
   // 1. The menu.
   const menuItem = (t, extra = '') => `<div style="padding:6px 28px 6px 16px;font-size:14px;${extra}">${t}</div>`;
-  await page.setContent(frame('Right-click any image. Choose PNG, JPG or WebP.', `
+  await page.setContent(frame('Right-click an image. Choose PNG, JPG or WebP.', `
   <div style="position:relative;width:1060px;height:600px;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.35)">
     <div style="height:38px;background:#eef0f3;border-bottom:1px solid #d7d9dc;display:flex;align-items:center;padding:0 14px;gap:8px">
       <span style="width:12px;height:12px;border-radius:50%;background:#d7d9dc"></span><span style="width:12px;height:12px;border-radius:50%;background:#d7d9dc"></span><span style="width:12px;height:12px;border-radius:50%;background:#d7d9dc"></span>
@@ -55,11 +55,16 @@ try {
 
   // 2. Settings page (real page, in a frame).
   const opts = await browser.newPage();
-  await opts.setViewport({ width: 1060, height: 1400 });
+  await opts.setViewport({ width: 1200, height: 1400 });
   await opts.goto(`chrome-extension://${id}/pages/options.html?welcome=1`);
   await opts.waitForSelector('body[data-ready="1"]');
-  const optsPng = Buffer.from(await opts.screenshot({ clip: { x: 0, y: 0, width: 1060, height: 585 } })).toString('base64');
+  // Let the 3D scene finish its entry animation so the picture shows its resting pose.
+  await opts.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)));
+  await new Promise((r) => setTimeout(r, 300));
+  // 1200x679 keeps the 1060x600 frame's shape and shows the top of the settings below the welcome.
+  const optsPng = Buffer.from(await opts.screenshot({ clip: { x: 0, y: 0, width: 1200, height: 679 } })).toString('base64');
   await page.setContent(frame('No tracking. Never reads your pages. You choose the quality.', `<img alt="" src="data:image/png;base64,${optsPng}" style="width:1060px;height:600px;box-shadow:0 10px 40px rgba(0,0,0,.35)">`));
+  await page.bringToFront();
   await page.screenshot({ path: out('screenshot-2-settings.png') });
 
   // 3. Help when a save is not possible (the real status window).
@@ -69,6 +74,7 @@ try {
   await st.waitForSelector('body[data-ready="1"]');
   const stPng = Buffer.from(await st.screenshot()).toString('base64');
   await page.setContent(frame('If an image can’t be converted, it tells you why and what to do.', `<img alt="" src="data:image/png;base64,${stPng}" style="width:750px;height:435px;margin-top:40px;box-shadow:0 10px 40px rgba(0,0,0,.35)">`));
+  await page.bringToFront();
   await page.screenshot({ path: out('screenshot-3-help.png') });
 } finally {
   await browser.close();

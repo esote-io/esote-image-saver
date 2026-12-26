@@ -6,7 +6,7 @@
     "message": "Image Saver"
   },
   "extDescription": {
-    "message": "Right-click any image to save it as PNG, JPG or WebP. Converts in your browser. Open source, no tracking, never reads your pages."
+    "message": "Right-click an image to save it as PNG, JPG or WebP. Converts in your browser. Open source, no tracking, never reads your pages."
   },
   "actionTitle": {
     "message": "Image Saver settings"
@@ -33,7 +33,7 @@
     "message": "Ready to use"
   },
   "welcomeBody": {
-    "message": "Right-click any image and choose Save image as PNG, JPG or WebP, then the format you want."
+    "message": "Right-click an image and choose Save image as PNG, JPG or WebP, then the format you want."
   },
   "welcomeAccess": {
     "message": "The first time you save from a new site, Chrome asks to let Image Saver \"Read and change your data\" on that site. That is Chrome's standard wording; Image Saver only downloads the image you chose. The site named may be the image's own server (for example cdn.example.com) rather than the page you are on. Choose Allow to save. You can remove access below at any time."
@@ -192,7 +192,7 @@
     "message": "This image can't be saved"
   },
   "statusUnsupportedBody": {
-    "message": "This image is created by the page itself (for example on some social sites), so no extension can read it. Try your browser's own Save image as… instead."
+    "message": "This image exists only inside the page (for example on some social sites), so Image Saver can't fetch it. Try your browser's own Save image as… instead."
   },
   "statusFetchFailedTitle": {
     "message": "The image could not be downloaded"

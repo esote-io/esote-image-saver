@@ -4,6 +4,7 @@
 
 import { ConvertError } from './errors.js';
 
+export const SVG_SNIFF_BYTES = 64 * 1024;
 export const MAX_BYTES = 100 * 1024 * 1024; // 100 MB of source data
 export const MAX_SIDE = 16384; // Chrome's reliable canvas size limit per side
 export const MAX_PIXELS = 50_000_000; // 50 megapixels: about 200 MB per decoded copy, bounded memory use
@@ -28,9 +29,21 @@ export function sniffImageType(b) {
   if (at(0, [0, 0, 1, 0]) || at(0, [0, 0, 2, 0])) return 'ico';
   if (ascii(4, 'ftyp') && (ascii(8, 'avif') || ascii(8, 'avis'))) return 'avif';
   if (at(0, [0x49, 0x49, 0x2a, 0]) || at(0, [0x4d, 0x4d, 0, 0x2a])) return 'tiff';
-  // SVG: text that contains an <svg element near the start (after an optional XML prolog/comments).
-  const head = new TextDecoder('utf-8', { fatal: false }).decode(b.subarray(0, 2048)).replace(/^\uFEFF/, '');
-  if (/^\s*(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*|<!DOCTYPE[^>]*>\s*)*<svg[\s>]/i.test(head)) return 'svg';
+  // SVG: text whose first element is <svg, after an optional XML prolog, comments and DOCTYPE.
+  // Scanned with a loop (no backtracking regex) over the first 64 KB, so long licence comments are fine.
+  const head = new TextDecoder('utf-8', { fatal: false }).decode(b.subarray(0, SVG_SNIFF_BYTES)).replace(/^\uFEFF/, '');
+  let i = 0;
+  for (;;) {
+    while (i < head.length && /\s/.test(head[i])) i++;
+    let end = -1;
+    if (head.startsWith('<?xml', i)) end = head.indexOf('?>', i) + 2;
+    else if (head.startsWith('<!--', i)) end = head.indexOf('-->', i + 4) + 3;
+    else if (head.slice(i, i + 9).toUpperCase() === '<!DOCTYPE') end = head.indexOf('>', i) + 1;
+    else break;
+    if (end <= i) return 'unknown';
+    i = end;
+  }
+  if (/^<svg[\s>]/i.test(head.slice(i, i + 5))) return 'svg';
   return 'unknown';
 }
 

@@ -192,7 +192,7 @@
     "message": "Dieses Bild kann nicht gespeichert werden"
   },
   "statusUnsupportedBody": {
-    "message": "Dieses Bild wird von der Seite selbst erzeugt (zum Beispiel auf manchen sozialen Netzwerken), daher kann keine Erweiterung es lesen. Nutzen Sie stattdessen „Bild speichern unter …“ Ihres Browsers."
+    "message": "Dieses Bild existiert nur innerhalb der Seite (zum Beispiel auf manchen sozialen Netzwerken), daher kann Image Saver es nicht abrufen. Nutzen Sie stattdessen „Bild speichern unter …“ Ihres Browsers."
   },
   "statusFetchFailedTitle": {
     "message": "Das Bild konnte nicht heruntergeladen werden"

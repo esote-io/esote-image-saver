@@ -192,7 +192,7 @@
     "message": "Esta imagen no se puede guardar"
   },
   "statusUnsupportedBody": {
-    "message": "Esta imagen la crea la propia página (por ejemplo, en algunas redes sociales), así que ninguna extensión puede leerla. Usa la opción Guardar imagen como… de tu navegador."
+    "message": "Esta imagen solo existe dentro de la página (por ejemplo, en algunas redes sociales), así que Image Saver no puede obtenerla. Usa la opción Guardar imagen como… de tu navegador."
   },
   "statusFetchFailedTitle": {
     "message": "No se pudo descargar la imagen"

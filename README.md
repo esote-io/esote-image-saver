@@ -1,6 +1,6 @@
 # ESOTE Image Saver
 
-Right-click any image in Chrome and save it as **PNG, JPG or WebP**.
+Right-click an image in Chrome and save it as **PNG, JPG or WebP**.
 
 - **Converts on your computer.** Nothing is uploaded. No analytics, no accounts, no servers.
 - **Asks for as little as possible.** Never reads the pages you visit. No access to any site until you allow it, one site at a time, and you can take that back at any time.
@@ -14,6 +14,14 @@ Reads PNG, JPEG, WebP, GIF (first frame), BMP, ICO, AVIF and SVG. English, Frenc
 ## Why another one?
 
 In March 2026 Google removed "Save Image As Type", a converter with over a million users, after it was found injecting affiliate codes into shopping links ([report](https://www.ghacks.net/2026/03/19/chrome-extension-save-image-as-type-was-hijacked-putting-over-1-million-users-at-risk/)). Image Saver does the same job with no access to any site until you allow it, in code anyone can read, from a maker that will not sell it.
+
+## What it can't save
+
+- Images that exist only inside the page (`blob:` images, used by some social sites).
+- Images whose server refuses requests that don't come from its own page (Referer checks).
+- TIFF files, which Chrome can't decode.
+
+When conversion fails, the help window offers to save the original file instead, where possible.
 
 ## Permissions
 
